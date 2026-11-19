@@ -8,7 +8,7 @@
 <link rel="icon" href="../tree/brand/avatar.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&family=Russo+One&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <script src="icons.js"></script>
 <script src="sfx.js"></script>
 <style>
@@ -397,6 +397,82 @@ body[data-theme=light] .tug .t b{background:#0071e3}
 body[data-theme=light] .tip{background:#fff;color:#1d1d1f;box-shadow:0 8px 30px rgba(0,0,0,.12);border-radius:12px}
 body[data-theme=light] .loading{background:#f5f5f7}
 
+
+/* ══════════ NOVA: кнопки и панели в стиле бота (синий / голубой / чёрный), карта не меняется ══════════ */
+body[data-theme=mix]{--panel:rgba(8,14,24,.93);--panel2:#0e1a2b;--panel3:#15263d;--line:rgba(88,180,255,.10);
+  --ink:#e6f0fb;--soft:#7f97b3;--a:#1f6fd1;--a2:#58b4ff;--edge2:#2a4a6e;--cut:9px}
+body[data-theme=mix] header,body[data-theme=mix] aside,body[data-theme=mix] footer{
+  box-shadow:0 0 0 1px rgba(88,180,255,.14),0 14px 40px rgba(0,0,0,.55)}
+/* заголовки и цифры */
+body[data-theme=mix] h3,body[data-theme=mix] footer h3{font:400 11.5px "Russo One",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--a2)}
+body[data-theme=mix] h2,body[data-theme=mix] .war{font-family:"Russo One",sans-serif;font-weight:400;letter-spacing:.02em}
+body[data-theme=mix] .turn b,body[data-theme=mix] .odds b,body[data-theme=mix] .tug strong,body[data-theme=mix] .n{font-family:"JetBrains Mono",monospace;letter-spacing:0}
+/* общая форма кнопки: срезанные углы, тёмно-синее стекло, голубая кромка */
+body[data-theme=mix] :is(.seg button,.frontbtn,.maptab button,.zoom button,.icon-btn,.turnbtn,.armybox button,.send,.grp:not(.reg)){
+  position:relative;overflow:hidden;isolation:isolate;
+  clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut));
+  background:linear-gradient(180deg,#12223a,#0b1626);color:#bcd6f2;border-radius:0;
+  box-shadow:inset 0 0 0 1px var(--edge2),inset 0 1px 0 rgba(140,200,255,.12);
+  transition:transform .2s cubic-bezier(.34,1.56,.64,1),filter .18s,color .18s,box-shadow .2s,background .25s}
+body[data-theme=mix] :is(.seg button,.frontbtn,.maptab button,.zoom button,.icon-btn,.turnbtn,.armybox button,.grp:not(.reg)):hover{
+  transform:translateY(-2px);color:#fff;filter:brightness(1.15);box-shadow:inset 0 0 0 1px var(--a2),0 0 14px rgba(88,180,255,.25)}
+body[data-theme=mix] :is(.seg button,.frontbtn,.maptab button,.zoom button,.icon-btn,.turnbtn,.armybox button,.send,.grp:not(.reg)):active{
+  transform:translateY(1px) scale(.94);filter:brightness(.88);transition-duration:.06s}
+/* выбранная — залита синим, светится и мягко «дышит» */
+body[data-theme=mix] :is(.seg button.on,.maptab button.on,.zoom button.on){
+  background:linear-gradient(180deg,#3b8cff,#1f62c4);color:#fff;box-shadow:inset 0 0 0 1px #8fd0ff,0 0 18px rgba(58,140,255,.45);
+  animation:novaOn 2s ease-in-out infinite}
+@keyframes novaOn{50%{filter:brightness(1.18)}}
+body[data-theme=mix] .seg button:disabled{opacity:.35;filter:grayscale(.6);transform:none}
+/* сетки кнопок */
+body[data-theme=mix] .seg{background:none;padding:0;gap:6px}
+body[data-theme=mix] .seg button{font:400 12px "Russo One",sans-serif;letter-spacing:.04em;padding:11px 4px}
+body[data-theme=mix] .frontrow{gap:6px}
+body[data-theme=mix] .frontbtn{font:400 12px "Russo One",sans-serif;letter-spacing:.03em;padding:11px 6px}
+body[data-theme=mix] .maptab{background:rgba(8,14,24,.9);border-radius:0;padding:4px;gap:4px;
+  clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);box-shadow:none}
+body[data-theme=mix] .maptab button{font:400 12px "Russo One",sans-serif;letter-spacing:.05em;padding:7px 13px}
+body[data-theme=mix] .zoom button{width:34px;height:34px;--cut:7px}
+body[data-theme=mix] .icon-btn{--cut:7px;width:34px;height:32px}
+body[data-theme=mix] .icon-btn svg{stroke:#9fd0ff}
+/* главная кнопка «Отправить» */
+body[data-theme=mix] .send{--cut:14px;margin:12px 16px 16px;padding:14px;font:400 15px "Russo One",sans-serif;letter-spacing:.1em;text-transform:uppercase;
+  background:linear-gradient(90deg,#1f6fd1,#3b8cff 60%,#58b4ff);color:#fff;box-shadow:inset 0 0 0 1px #8fd0ff;
+  animation:novaBreath 2.6s ease-in-out infinite}
+body[data-theme=mix] .send small{font:500 11.5px "JetBrains Mono",monospace;letter-spacing:0;text-transform:none;opacity:.85}
+body[data-theme=mix] .send:hover{transform:translateY(-2px) scale(1.015);filter:brightness(1.12)}
+body[data-theme=mix] .send:disabled{background:#122036;color:var(--soft);box-shadow:inset 0 0 0 1px var(--edge2);animation:none}
+@keyframes novaBreath{50%{box-shadow:inset 0 0 0 1px #8fd0ff,0 0 26px rgba(58,140,255,.55)}}
+/* блик по кнопке при наведении */
+body[data-theme=mix] :is(.seg button,.frontbtn,.send,.turnbtn,.armybox button)::before{content:"";position:absolute;top:0;bottom:0;left:-70%;width:45%;
+  transform:skewX(-20deg);background:linear-gradient(90deg,transparent,rgba(170,220,255,.35),transparent);transition:left .55s;z-index:-1}
+body[data-theme=mix] :is(.seg button,.frontbtn,.send,.turnbtn,.armybox button):hover::before{left:135%}
+/* волна от нажатия (JS добавляет .nrip) */
+.nrip{position:absolute;border-radius:50%;transform:scale(0);background:rgba(160,215,255,.45);pointer-events:none;animation:nrip .55s ease-out forwards;z-index:-1}
+@keyframes nrip{to{transform:scale(4);opacity:0}}
+.npop{animation:npop .34s cubic-bezier(.34,1.56,.64,1)!important}
+@keyframes npop{40%{transform:scale(1.1)}}
+/* список соединений */
+body[data-theme=mix] .ulist .u{border-radius:0;transition:transform .2s cubic-bezier(.34,1.56,.64,1),background .2s}
+body[data-theme=mix] .ulist .u:hover{background:var(--panel2);transform:translateX(4px)}
+body[data-theme=mix] .ulist .u.on{background:linear-gradient(90deg,rgba(58,140,255,.32),rgba(58,140,255,.06));box-shadow:inset 3px 0 0 var(--a2)}
+body[data-theme=mix] .ulist .u.on small{color:#a9c9ec}body[data-theme=mix] .ulist .u.on .go{color:#9fd0ff}
+body[data-theme=mix] .u b{font:600 13.5px "Golos Text",sans-serif}
+body[data-theme=mix] .u .go{font:500 11.5px "JetBrains Mono",monospace}
+body[data-theme=mix] .str{background:#13243a}body[data-theme=mix] .str i{background:linear-gradient(90deg,#2fbf71,#7dffb0)}
+/* шаги подсказки, группы, сохранение */
+body[data-theme=mix] .guide span{border-radius:0;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px);
+  background:#12223a;color:var(--a2);font-family:"Russo One",sans-serif;box-shadow:inset 0 0 0 1px var(--edge2)}
+body[data-theme=mix] .grp{border-radius:0}
+body[data-theme=mix] .savebar{border-radius:0;background:var(--panel2);box-shadow:inset 2px 0 0 var(--a2);font-family:"JetBrains Mono",monospace;font-size:12px}
+body[data-theme=mix] .odds div{border-radius:0;box-shadow:inset 0 0 0 1px var(--line)}
+body[data-theme=mix] .fc,body[data-theme=mix] details.math{border-radius:0;box-shadow:inset 2px 0 0 var(--a2)}
+body[data-theme=mix] .armybox input{border-radius:0;background:#0b1626;box-shadow:inset 0 0 0 1px var(--edge2)}
+body[data-theme=mix] .hint{border-radius:0;background:#3b8cff;color:#fff}
+body[data-theme=mix] .hint button{background:#0b1626;color:#9fd0ff}
+body[data-theme=mix] .tug .t{border-radius:0;height:7px}
+body[data-theme=mix] .key{border-radius:0;font-family:"JetBrains Mono",monospace;font-size:11.5px}
+body[data-theme=mix] .toast{border-radius:0}
 /* телефон вертикально: всё стопкой */
 @media (max-width:900px) and (orientation:portrait){
   body{grid-template-columns:1fr;grid-template-rows:auto 56vh auto auto;overflow:auto;height:auto}
@@ -548,7 +624,7 @@ async function api(path, opt) {
   return r.status === 204 ? null : r.json();
 }
 async function loadState() {
-  if (DEMO) return (await fetch("demo.json?" + Date.now())).json();
+  if (DEMO) return (await fetch((Q.get("demo") ? "demo_" + Q.get("demo").replace(/\W/g, "") : "demo") + ".json?" + Date.now())).json();
   if (!T || !HOOK) throw new Error("Ссылка неполная — откройте Штаб заново из `!war` в Discord.");
   const msg = await api(`/messages/${T.m}`);
   const att = (msg.attachments || [])[0];
@@ -573,10 +649,22 @@ let PRJ = {lon0: 0, lat1: 0, k: 1, s: 60};
 function setupProjection() {
   const pts = [];
   // стартовый вид — наша страна и соседние области (не весь огромный театр вроде СССР)
-  const mine = Object.keys(S.regions).filter(rid => S.a3[S.regions[rid][1] || S.regions[rid][0]] === "a");
+  const sideOf = rid => S.a3[S.regions[rid][1] || S.regions[rid][0]];
+  const me = S.side || "a";
+  const mine = Object.keys(S.regions).filter(rid => sideOf(rid) === me);
   const focus = new Set(mine);
   for (const r of mine) for (const n of (S.adj[r] || [])) focus.add(n);
   for (const u of S.units) if (u.mine && u.loc.startsWith("R:")) focus.add(u.loc.slice(2));
+  // враг за морем (нет общей границы) — в кадр и его ближайшие земли, иначе цель десанта не видна
+  if (![...focus].some(r => { const sd = sideOf(r); return sd && sd !== me; })) {
+    const c0 = rid => { const g = GEO[rid]; return g && g.rings[0] && g.rings[0][0]; };
+    const myPts = mine.map(c0).filter(Boolean);
+    if (myPts.length) {
+      const d = p => Math.min(...myPts.map(q => (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2));
+      Object.keys(S.regions).filter(r => { const sd = sideOf(r); return sd && sd !== me && c0(r); })
+        .map(r => [d(c0(r)), r]).sort((a, b) => a[0] - b[0]).slice(0, 12).forEach(([, r]) => focus.add(r));
+    }
+  }
   for (const rid of (focus.size ? focus : Object.keys(S.regions))) {
     const g = GEO[rid]; if (!g) continue;
     for (const ring of g.rings) for (let i = 0; i < ring.length; i += 4) pts.push(ring[i]);
@@ -641,10 +729,18 @@ function applyVB() {
   cancelAnimationFrame(reliefRaf); reliefRaf = requestAnimationFrame(() => { if (S) drawRelief(); });
 }
 function fit() {
-  const box = $("map").getBoundingClientRect(), ar = box.width / Math.max(1, box.height);
-  let w = PRJ.w, h = PRJ.h;
-  if (w / h > ar) h = w / ar; else w = h * ar;
-  VB = {x: (PRJ.w - w) / 2, y: (PRJ.h - h) / 2, w, h}; VB0w = w; applyVB();
+  // вписываем театр в ВИДИМУЮ часть карты: плавающие панели (шапка, справа, сводка) край перекрывают
+  const box = $("map").getBoundingClientRect();
+  const over = sel => { const el = document.querySelector(sel); if (!el || getComputedStyle(el).display === "none") return null; return el.getBoundingClientRect(); };
+  const hd = over("header"), as = over("aside"), ft = over("footer");
+  const l = 0;
+  const t = hd && hd.bottom > box.top && hd.top < box.top + box.height / 3 ? hd.bottom - box.top + 8 : 0;
+  const r = as && as.left < box.right && as.left > box.left + box.width / 2 ? box.right - as.left + 8 : 0;
+  const b = ft && ft.top < box.bottom && ft.top > box.top + box.height / 2 ? box.bottom - ft.top + 8 : 0;
+  const vw = Math.max(200, box.width - l - r), vh = Math.max(160, box.height - t - b);
+  const k = Math.max(PRJ.w / vw, PRJ.h / vh);           // единиц карты на пиксель
+  const w = box.width * k, h = box.height * k;
+  VB = {x: PRJ.w / 2 - (l + vw / 2) * k, y: PRJ.h / 2 - (t + vh / 2) * k, w, h}; VB0w = w; applyVB();
 }
 function zoomAt(f, cx, cy) {
   const nw = Math.min(Math.max(PRJ.w * 3, 360 * PRJ.k * PRJ.s * 1.05), Math.max(PRJ.w / 12, VB.w * f)), k = nw / VB.w;
@@ -826,7 +922,7 @@ function drawUnits() {
     const ally = !u.mine && u.side === S.side;          // союзник (страна ↔ ЧВК): видим его приказы
     if (!u.mine && !ally) continue;
     const o = (u.mine ? pending[u.id] : null) || u.o || {}; const tgt = o.to || o.at;
-    if (!tgt || !["move", "retreat", "land", "support", "bomb", "strike", "bombard"].includes(o.t)) continue;
+    if (!tgt || !["move", "retreat", "land", "amph", "support", "bomb", "strike", "bombard"].includes(o.t)) continue;
     const a = locXY(u.loc), b = locXY(tgt.length > 3 && tgt[0] !== "S" ? "R:" + tgt : tgt);
     if (!a || !b) continue;
     const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2 - Math.hypot(b[0] - a[0], b[1] - a[1]) * .18;
@@ -898,12 +994,12 @@ function isHostileLoc(loc) {
 
 // ───────── выбор и приказы ─────────
 const ORDERS = {
-  land: [["hold", "Держать"], ["move", "Наступать / идти", "region"], ["entrench", "Окопаться"], ["retreat", "Отступить", "own"], ["embark", "На флот", "fleet"], ["land", "Высадка", "coast"]],
+  land: [["hold", "Держать"], ["move", "Наступать / идти", "region"], ["entrench", "Окопаться"], ["retreat", "Отступить", "own"], ["amph", "Морской десант", "amph"], ["embark", "На флот", "fleet"], ["land", "Высадка", "coast"]],
   naval: [["patrol", "Патруль"], ["move", "Плыть", "zone"], ["blockade", "Блокада"], ["bombard", "Обстрел берега", "zcoast"]],
   air: [["cover", "Прикрытие", "airopt"], ["support", "Поддержка боя", "air"], ["bomb", "Бомбить", "air"], ["rebase", "Перебазировать", "ownair"]],
   missile: [["hold", "Ждать"], ["strike", "Ракетный удар", "air"]],
 };
-const ORDER_TXT = {hold: "держит позицию", move: "идёт к", entrench: "окапывается", retreat: "отходит в", embark: "грузится на флот",
+const ORDER_TXT = {amph: "морской десант в", hold: "держит позицию", move: "идёт к", entrench: "окапывается", retreat: "отходит в", embark: "грузится на флот",
   land: "высадка в", patrol: "патрулирует", blockade: "блокада", bombard: "обстрел", cover: "прикрывает небо", support: "поддержка боя в",
   bomb: "бомбардировка", rebase: "перебазируется в", strike: "удар по"};
 const DOMAIN = {land: "сухопутные", naval: "флот", air: "авиация", missile: "ракеты"};
@@ -916,6 +1012,7 @@ function locLabel(loc) {
 function orderText(o) {
   if (!o || !o.t) return "держит позицию";
   const tgt = o.to || o.at;
+  if (o.t === "amph") return "десант → " + locLabel(tgt) + (o.st ? " · " + o.st : "");
   return (ORDER_TXT[o.t] || o.t) + (tgt ? " " + locLabel(tgt) : o.fleet ? "" : "");
 }
 function selectedUnits() { return S.units.filter(u => selIds.has(u.id)); }
@@ -974,7 +1071,8 @@ function renderSel() {
   const opts = ORDERS[u.d] || [];
   ob.style.display = "";
   ob.innerHTML = `<h3>Приказ</h3><div class="seg">${opts.map(([t, l, need]) => {
-    const dis = (t === "land" && !u.loc.startsWith("B:")) || (t !== "land" && u.loc.startsWith("B:") && u.d === "land") || (t === "strike" && u.cd > 0);
+    const dis = (t === "land" && !u.loc.startsWith("B:")) || (t !== "land" && u.loc.startsWith("B:") && u.d === "land") || (t === "strike" && u.cd > 0)
+      || (t === "amph" && !myFleets().length);
     const on = (o.t || (u.d === "naval" ? "patrol" : u.d === "air" ? "cover" : "hold")) === t;
     return `<button data-o="${t}" data-need="${need || ""}" class="${on ? "on" : ""}" ${dis ? "disabled" : ""}>${l}</button>`;
   }).join("")}</div><div class="note" id="orderNote">${orderHelp(u)}</div>${fcHtml(u, o)}`;
@@ -986,8 +1084,14 @@ function fcHtml(u, o) {
   return `<div class="fc">Прогноз штурма <b>${esc(S.rname[o.to] || "")}</b><span class="lvl" style="background:${f.lvl[1]}22;color:${f.lvl[1]}">${f.lvl[0]}</span>
     <div class="sub">ваши ~${fmt(f.myCv)} против ~${fmt(f.ecv)}${f.hidden ? " (+ополчение)" : ""} · рельеф ×${f.tdef}${f.river ? " · река −18%" : ""}${u.hold ? "" : " · <b style=\"color:#d9677a\">занять область этим соединением нельзя</b>"}</div></div>`;
 }
+function myFleets() { return S.units.filter(x => x.side === S.side && x.d === "naval"); }
+function coastSet() {
+  if (!S._coast) { S._coast = new Set(); for (const z of Object.values(S.zones || {})) for (const r of z.coast || []) S._coast.add(r); }
+  return S._coast;
+}
 function orderHelp(u) {
-  if (u.d === "land") return "Наступление по своей земле — до 3 областей за ход, во вражескую область — бой. Окопы дают +10% обороны за уровень.";
+  if (u.d === "land" && u.loc.startsWith("B:")) return "Соединение на борту флота. «Высадка» — штурм прибрежной области, у которой стоит флот.";
+  if (u.d === "land") return "Наступление по своей земле — до 3 областей за ход, во вражескую область — бой. <b>Морской десант</b> — выберите берег врага: бот сам подведёт флот, погрузит войска, довезёт и высадит одной волной." + (myFleets().length ? "" : " <b>Для десанта нужен флот.</b>");
   if (u.d === "naval") return "Флот проходит до 2 морских зон за ход. Контроль зоны блокирует побережье врага и позволяет высаживать десант.";
   if (u.d === "air") return `Радиус действия — ${u.rkm} км от базы. Господство в небе даёт +15% в бою и полную силу ударов.`;
   return `Дальность — ${u.rkm} км. Удар расходует 15% ракет, перезарядка 3 хода. ПВО цели перехватывает часть.`;
@@ -1006,6 +1110,7 @@ function chooseOrder(t, need, dom) {
   mode = {t, need, units: targets};
   const txt = {region: "Нажмите на область — куда идти или кого атаковать", own: "Нажмите на свою соседнюю область для отхода",
     fleet: "Нажмите на свой флот в соседней морской зоне", coast: "Нажмите на прибрежную область для высадки",
+    amph: "Нажмите на берег врага — флот, погрузку и высадку бот возьмёт на себя",
     zone: "Нажмите на морскую зону, куда плыть", zcoast: "Нажмите на прибрежную область для обстрела",
     air: (sel && sel.d === "missile" && sel.as) ? "Нажмите на цель в пределах радиуса — область или морскую зону с флотом врага" : "Нажмите на цель в пределах радиуса", airopt: "Нажмите на область для прикрытия (или ещё раз «Прикрытие» — над базой)",
     ownair: "Нажмите на свою область для новой базы"}[need];
@@ -1049,6 +1154,7 @@ function validTarget(id, kind) {
     case "region": return kind === "R" && id !== here;
     case "own": return kind === "R" && mySide(id) && (S.adj[here] || []).includes(id);
     case "coast": { const f = S.units.find(x => x.id === u.loc.slice(2)); return kind === "R" && f && (S.zones[f.loc]?.coast || []).includes(id); }
+    case "amph": return kind === "R" && id !== here && coastSet().has(id) && (isHostileLoc(id) || mySide(id));
     case "zone": return kind === "Z" && id !== u.loc;
     case "zcoast": return kind === "R" && (S.zones[u.loc]?.coast || []).includes(id);
     case "air": case "airopt":
@@ -1116,7 +1222,7 @@ function onMapClick(e) {
 }
 function targetPicked(id) {
   const t = mode.t, o = {t};
-  if (["move", "retreat", "land", "rebase"].includes(t)) o.to = id; else o.at = id;
+  if (["move", "retreat", "land", "rebase", "amph"].includes(t)) o.to = id; else o.at = id;
   setOrders(mode.units || [sel], o);
 }
 $("svg").addEventListener("click", onMapClick);
@@ -1370,10 +1476,26 @@ window.addEventListener("resize", () => { if (S) { fit(); drawUnits(); } });
     renderAll(true);
     $("loading").classList.add("off");
     const first = S.units.find(u => u.mine && u.d === "land"); if (first) { /* не выбираем автоматически — игрок сам */ }
+    if (DEMO && Q.get("sel")) {   // демо: показать выбранное соединение и режим приказа (?demo=…&sel=F1&mode=amph)
+      const u = S.units.find(x => x.id === Q.get("sel")); if (u) { select(u); if (Q.get("mode")) chooseOrder(Q.get("mode"), Q.get("mode")); }
+    }
   } catch (e) {
     $("loadT").textContent = "Штаб не открылся"; $("loadS").textContent = e.message;
   }
 })();
+
+// ── NOVA: волна и «пружинка» на любых кнопках (кнопки перерисовываются — делегирование на документ) ──
+document.addEventListener("pointerdown", e => {
+  const b = e.target.closest(".seg button,.frontbtn,.maptab button,.zoom button,.icon-btn,.turnbtn,.armybox button,.send,.grp:not(.reg),.ulist .u");
+  if (!b || b.disabled) return;
+  const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height), s = document.createElement("span");
+  s.className = "nrip";
+  s.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
+  if (getComputedStyle(b).position === "static") b.style.position = "relative";
+  b.style.overflow = "hidden";
+  b.appendChild(s); setTimeout(() => s.remove(), 600);
+  b.classList.remove("npop"); void b.offsetWidth; b.classList.add("npop"); setTimeout(() => b.classList.remove("npop"), 360);
+}, {passive: true});
 </script>
 </body>
 </html>
