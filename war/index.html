@@ -93,6 +93,11 @@ svg.zin2 #gLbl text{opacity:.85}
 .ctr.sel{filter:drop-shadow(0 0 4px rgba(232,237,244,.7))}
 .ctr .nm{fill:var(--ink);font:600 13px "Golos Text";text-anchor:middle;paint-order:stroke;stroke:var(--edge);stroke-width:3px;pointer-events:none}
 .ctr .cnt{font:800 9px "Golos Text";fill:#fff;text-anchor:middle;pointer-events:none}
+/* выбор нескольких соединений */
+.pickrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.pickrow button{background:var(--panel2);padding:8px 11px;font-size:12.5px;font-weight:600;border-radius:8px}
+.pickrow button:hover{background:var(--panel3)}
+.pickrow button.on{background:var(--a);color:#fff}
 /* коалиция: чья армия — код страны цветом участника, заявки и метки */
 .ctr .code{font:800 11px "Golos Text";letter-spacing:.05em;paint-order:stroke;stroke:var(--edge);stroke-width:3px;pointer-events:none}
 .claimf{pointer-events:none;opacity:.62}
@@ -582,7 +587,6 @@ body[data-theme=mix] .toast{border-radius:0}
   body[data-theme] .maptab button{flex:none;padding:8px 12px;font-size:12px;white-space:nowrap}
   body[data-theme] .zoom{position:fixed;z-index:7;top:calc(max(8px,env(safe-area-inset-top)) + 86px);right:8px;gap:6px}
   body[data-theme] .zoom button{width:40px;height:40px;font-size:18px;border-radius:12px}
-  body[data-theme] #zbox{display:none}
   /* легенда — свёрнута в строку над шторкой, раскрывается касанием */
   body[data-theme] .key{position:fixed;z-index:6;left:8px;right:8px;bottom:calc(var(--sheet-h,150px) + 10px);max-width:none;
     flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:7px 10px;gap:6px 12px;font-size:11px;border-radius:10px;
@@ -615,6 +619,8 @@ body[data-theme=mix] .toast{border-radius:0}
   body[data-theme] .frontbtn{padding:11px 4px;font-size:11.5px}
   body[data-theme] .seg button{padding:12px 4px}
   body[data-theme] .ulist .u{padding:9px 8px}
+  body[data-theme] input,body[data-theme] textarea{font-size:16px!important}   /* iPhone не приближает поле при вводе */
+  .pickrow button{padding:11px 14px;font-size:13.5px}
   /* «Обстановка» — внутри шторки (переносится скриптом) */
   body[data-theme] footer{position:static;display:grid;grid-template-columns:1fr;gap:14px;height:auto;padding:14px 16px 18px;
     border-radius:0;box-shadow:inset 0 .5px 0 var(--line);background:none}
@@ -1267,6 +1273,13 @@ function orderText(o) {
   if (o.t === "amph") return "десант → " + locLabel(tgt) + (o.st ? " · " + o.st : "");
   return (ORDER_TXT[o.t] || o.t) + (tgt ? " " + locLabel(tgt) : o.fleet ? "" : "");
 }
+let pickMode = false;      // «добавить ещё»: тап по своей фишке добавляет/убирает стопку из выбора (телефон и ПК)
+function togglePick() {
+  SFX.play("click"); pickMode = !pickMode; mode = null;
+  setHint(pickMode ? "Нажимайте свои фишки — добавить или убрать из выбора" : "");
+  if (pickMode) sheetFor("target"); else if (typeof MOBILE !== "undefined" && MOBILE.matches) setSheet("half");
+  renderSel();
+}
 function selectedUnits() { return S.units.filter(u => selIds.has(u.id)); }
 function selectMany(us) {
   sheetFor("select", us && us[0] && us[0].loc);
@@ -1291,7 +1304,10 @@ function renderMulti() {
     <div class="sub">${us.length} соединений · общая сила ${fmt(us.reduce((a, u) => a + u.cv, 0))}</div>
     <div class="multi">${Object.entries(by).map(([d, n]) => `<span>${DOMAIN[d]}: ${n}</span>`).join("")}</div>
     ${oneGroup ? `<div class="armybox"><input id="armyName" value="${esc(g.name)}" maxlength="40"><button id="armySave">Переименовать</button><button id="armyDel" style="background:#3a3a3f">Распустить</button></div>`
-      : `<div class="armybox"><input id="armyName" placeholder="Название армии" value="${(S.groups || []).length + 1}-я армия" maxlength="40"><button id="armySave">Сделать армией</button></div>`}`;
+      : `<div class="armybox"><input id="armyName" placeholder="Название армии" value="${(S.groups || []).length + 1}-я армия" maxlength="40"><button id="armySave">Сделать армией</button></div>`}
+    <div class="pickrow"><button id="pickMore" class="${pickMode ? "on" : ""}">${pickMode ? "Готово" : "＋ Добавить ещё"}</button><button id="pickClear">Снять выбор</button></div>`;
+  $("pickMore").onclick = togglePick;
+  $("pickClear").onclick = () => { pickMode = false; setHint(""); selIds.clear(); sel = null; renderSel(); renderList(); drawUnits(); highlight(); };
   const opts = (ORDERS[dom] || []).filter(([t]) => !["embark", "land"].includes(t));
   ob.style.display = "";
   ob.innerHTML = `<h3>Приказ для всех: ${DOMAIN[dom]} (${by[dom]})</h3><div class="seg">${opts.map(([t, l, need]) =>
@@ -1322,6 +1338,10 @@ function renderSel() {
     <div><h2>${esc(u.n)}</h2><div class="sub">${DOMAIN[u.d]} · ${esc(locLabel(u.loc))}${r ? " · " + esc(S.terrain[r[2]] || "") + (r[3] ? " · р. " + esc(r[3]) : "") : ""}</div></div></div>
     <div class="odds"><div><small>Сила соединения</small><b class="n">${fmt(u.cv)}</b></div><div><small>${u.d === "land" ? "Враг рядом (разведка)" : "Враг поблизости"}</small><b class="n" style="color:var(--d2)">${enemyNear ? "~" + fmt(enemyNear) : "—"}</b></div></div>
     <div class="note">${u.g ? `Генерал <b>${esc(u.g)}</b> ${"★".repeat(u.gs || 1)} · ` : ""}${u.ent ? `окопы ур. <b>${u.ent}</b> · ` : ""}${u.d === "land" && !u.hold ? "<b>не может занимать области</b> (нет пехоты/танков) · " : ""}${u.cd ? `перезарядка ${u.cd} ход(а) · ` : ""}сейчас: <b>${esc(orderText(o))}</b>${pending[u.id] ? " (новый приказ)" : ""}</div>`;
+  const sibs = S.units.filter(x => x.mine && x.loc === u.loc && !x.loc.startsWith("B:"));
+  box.insertAdjacentHTML("beforeend", `<div class="pickrow">${sibs.length > 1 ? `<button id="pickHere">Все в этой области · ${sibs.length}</button>` : ""}<button id="pickMore" class="${pickMode ? "on" : ""}">${pickMode ? "Готово" : "＋ Добавить ещё"}</button></div>`);
+  if ($("pickHere")) $("pickHere").onclick = () => { SFX.play("click"); selectMany(sibs); };
+  $("pickMore").onclick = togglePick;
   const opts = ORDERS[u.d] || [];
   ob.style.display = "";
   ob.innerHTML = `<h3>Приказ</h3><div class="seg">${opts.map(([t, l, need]) => {
@@ -1357,7 +1377,7 @@ function nearLoc(a, b) {
   return false;
 }
 function chooseOrder(t, need, dom) {
-  if (!sel) return; SFX.play("click");
+  if (!sel) return; SFX.play("click"); pickMode = false;
   const targets = selIds.size > 1 ? selectedUnits().filter(u => u.d === (dom || sel.d)) : [sel];
   if (targets.length && targets[0].d !== sel.d) sel = targets[0];
   if (!need) { setOrders(targets, {t}); return; }
@@ -1373,7 +1393,7 @@ function chooseOrder(t, need, dom) {
   highlight();
 }
 function setHint(t) { $("hintT").textContent = t; $("hint").classList.toggle("on", !!t); }
-$("hintX").onclick = () => { mode = null; coalMode = null; setHint(""); highlight(); renderSel(); if (S) { renderCoal(); highlightClaimable(); } };
+$("hintX").onclick = () => { mode = null; coalMode = null; pickMode = false; setHint(""); highlight(); renderSel(); if (S) { renderCoal(); highlightClaimable(); } };
 function toast(text, kind = "") {
   const el = document.createElement("div"); el.className = "toast " + kind; el.textContent = text;
   $("toasts").appendChild(el);
@@ -1459,6 +1479,15 @@ function onMapClick(e) {
     if (mode && u && !u.mine) {   // клик по вражеской фишке = клик по её области
       const loc = u.loc; if (loc.startsWith("R:") && validTarget(loc.slice(2), "R")) return targetPicked(loc.slice(2));
       if (loc[0] === "S" && validTarget(loc, "Z")) return targetPicked(loc);
+    }
+    if (u && u.mine && (pickMode || e.ctrlKey || e.metaKey)) {   // добавить/убрать стопку (Ctrl/⌘ на ПК)
+      const same = S.units.filter(x => x.loc === u.loc && x.mine);
+      const cur = selectedUnits(), has = same.every(x => selIds.has(x.id));
+      const next = has ? cur.filter(x => !same.includes(x)) : [...cur, ...same.filter(x => !selIds.has(x.id))];
+      if (next.length) selectMany(next); else { selIds.clear(); sel = null; renderSel(); renderList(); drawUnits(); }
+      setHint(`Выбрано ${next.length} — нажимайте ещё фишки или «Готово»`);
+      try { navigator.vibrate && navigator.vibrate(8); } catch (_) {}
+      return;
     }
     if (u && u.mine) {   // 1-й клик — вся стопка; следующие — по одному соединению по кругу
       const same = S.units.filter(x => x.loc === u.loc && x.mine);
@@ -1704,7 +1733,7 @@ $("turnBtn").onclick = async () => {
 document.querySelectorAll(".maptab button").forEach(b => b.onclick = () => {
   document.querySelectorAll(".maptab button").forEach(x => x.classList.toggle("on", x === b)); tab = b.dataset.tab; drawMap(); highlight();
 });
-document.addEventListener("keydown", e => { if (e.key === "Escape") { mode = null; coalMode = null; if (S) { renderCoal(); highlightClaimable(); } setHint(""); highlight(); $("repModal").classList.remove("on"); } });
+document.addEventListener("keydown", e => { if (e.key === "Escape") { mode = null; coalMode = null; pickMode = false; if (S) { renderCoal(); highlightClaimable(); } setHint(""); highlight(); $("repModal").classList.remove("on"); } });
 
 // ───────── шапка, таймер, сводка ─────────
 function renderHeader() {
@@ -1764,6 +1793,16 @@ window.addEventListener("resize", () => { if (S) { fit(); drawUnits(); } });
   }
 })();
 
+// ── iPhone/Safari: не масштабировать и не «пружинить» всю страницу — щипок и прокрутка только у карты и шторки ──
+["gesturestart", "gesturechange", "gestureend"].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), {passive: false}));
+document.addEventListener("touchmove", e => {
+  if (e.touches.length > 1 && !e.target.closest("#map,.map")) { e.preventDefault(); return; }
+  const sc = e.target.closest(".scroll,.mbox,.maptab,.key");
+  if (!sc && !e.target.closest("#map,.map,.sheet-grab")) e.preventDefault();       // шапка, подсказки — страница не едет
+}, {passive: false});
+let _lastTouchEnd = 0;   // двойной тап по кнопкам не увеличивает страницу (старые iOS игнорируют user-scalable=no)
+document.addEventListener("touchend", e => { const t = Date.now(); if (t - _lastTouchEnd < 320 && e.target.closest("button")) e.preventDefault(); _lastTouchEnd = t; }, {passive: false});
+
 // ── телефон: шторка снизу (перетаскивание, три положения), «Обстановка» внутри шторки ──
 const MOBILE = window.matchMedia("(max-width:820px) and (orientation:portrait), (max-width:560px)");
 const SHEET = {state: "peek"};
@@ -1786,8 +1825,8 @@ function sheetFor(event, loc) {   // куда двигать шторку по �
   if (!MOBILE.matches) return;
   $("tip").classList.remove("on");
   if (event === "target") setSheet("peek");
-  else if (event === "select" && SHEET.state === "peek") setSheet("half");
-  if (event === "select" && loc) requestAnimationFrame(() => centerVisible(loc));
+  else if (event === "select" && SHEET.state === "peek" && !pickMode) setSheet("half");
+  if (event === "select" && loc && !pickMode) requestAnimationFrame(() => centerVisible(loc));
 }
 function centerVisible(loc) {    // телефон: соединение — в середину видимой карты (между шапкой и шторкой)
   const xy = locXY(loc); if (!xy) return;
