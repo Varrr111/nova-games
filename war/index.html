@@ -2,7 +2,10 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0e1520">
 <title>Nova Destiny — Штаб</title>
 <link rel="icon" href="../tree/brand/avatar.png">
@@ -18,6 +21,11 @@
   --warn:#e0a43a;--good:#3fae7a;--sea:#13243a;--seaz:#183150;--land:#222c3a;--edge:#0e1520;
 }
 *{box-sizing:border-box;margin:0;padding:0}
+/* Штаб — приложение, а не текст: при перетаскивании карты и кликах ничего не выделяется (поля ввода — можно) */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
+button,.frontbtn,.maptab button,.seg button,.ulist .u,.coalm,[data-pick],[data-co]{touch-action:manipulation}
+svg text{pointer-events:none}
 html,body{height:100%}
 body{background:var(--line);color:var(--ink);font:15px/1.45 "Golos Text",system-ui,sans-serif;overflow:hidden;
   display:grid;grid-template-columns:1fr 400px;grid-template-rows:60px 1fr 150px;gap:1px;-webkit-font-smoothing:antialiased}
@@ -85,6 +93,31 @@ svg.zin2 #gLbl text{opacity:.85}
 .ctr.sel{filter:drop-shadow(0 0 4px rgba(232,237,244,.7))}
 .ctr .nm{fill:var(--ink);font:600 13px "Golos Text";text-anchor:middle;paint-order:stroke;stroke:var(--edge);stroke-width:3px;pointer-events:none}
 .ctr .cnt{font:800 9px "Golos Text";fill:#fff;text-anchor:middle;pointer-events:none}
+/* коалиция: чья армия — код страны цветом участника, заявки и метки */
+.ctr .code{font:800 11px "Golos Text";letter-spacing:.05em;paint-order:stroke;stroke:var(--edge);stroke-width:3px;pointer-events:none}
+.claimf{pointer-events:none;opacity:.62}
+.claim{fill:none;stroke-width:2.2;stroke-dasharray:6 4;vector-effect:non-scaling-stroke;pointer-events:none}
+.mk{pointer-events:none}
+.mk .ring{fill:none;stroke-width:2;vector-effect:non-scaling-stroke;transform-box:fill-box;transform-origin:center;animation:mkp 1.9s ease-out infinite}
+.mk .dot{stroke:var(--edge);stroke-width:2;vector-effect:non-scaling-stroke}
+.mk text{font:800 10px "Golos Text";text-anchor:middle;dominant-baseline:central;fill:#0e1520}
+@keyframes mkp{0%{transform:scale(.7);opacity:.95}100%{transform:scale(2);opacity:0}}
+.rg.claimable{stroke:#e0a43a;stroke-width:1.6;vector-effect:non-scaling-stroke;cursor:pointer}
+.coalm{display:grid;grid-template-columns:14px 34px 1fr auto;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.coalm:last-child{border-bottom:0}
+.coalm i{width:14px;height:14px;border-radius:4px;box-shadow:0 0 0 1.5px var(--edge)}
+.coalm .cd{font:700 11px "JetBrains Mono",monospace;color:var(--soft)}
+.coalm b{font-weight:700}.coalm small{display:block;color:var(--soft);font-size:12px}
+.coalm .rl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+.coalm.me b{color:var(--a2)}
+.coalh{margin:12px 0 2px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+.coalbar{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.coalbar button{background:var(--panel2);border-radius:8px;padding:8px 10px;font-size:12px;font-weight:600}
+.coalbar button:hover{background:var(--panel3)}
+.coalbar button.on{background:var(--a);color:#fff}
+.coalbar button[data-k]::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px;background:var(--mk)}
+.coalbar button.k-strike{--mk:#e05a68}.coalbar button.k-defend{--mk:#5a93ea}.coalbar button.k-rally{--mk:#3fbf7a}
+.coalbar button.k-strike.on{background:#c2414f}.coalbar button.k-defend.on{background:#2f6fd1}.coalbar button.k-rally.on{background:#2e9a68}
 .ctr.pending .body{stroke:var(--warn);stroke-width:2.4}
 .maptab{position:absolute;left:14px;top:14px;display:flex;background:var(--panel);font-size:13.5px;font-weight:600;box-shadow:0 2px 0 rgba(0,0,0,.25)}
 .maptab button{padding:8px 14px;color:var(--soft)}
@@ -520,6 +553,77 @@ body[data-theme=mix] .toast{border-radius:0}
   .fold-btn{right:302px}
   body:not([data-theme=mix]):not([data-theme=maps]) .fold-btn{right:0}
 }
+/* ═══ телефон вертикально (2026-11-27): карта во весь экран, шапка сверху, панель — шторка снизу ═══ */
+.sheet-grab{display:none}
+@media (max-width:820px) and (orientation:portrait),(max-width:560px){
+  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+  body[data-theme]{display:block;height:100dvh;-webkit-tap-highlight-color:transparent}
+  body[data-theme] .map{position:fixed;inset:0;height:auto}
+  /* шапка */
+  body[data-theme] header{position:fixed;z-index:8;top:max(8px,env(safe-area-inset-top));left:8px;right:8px;height:76px;
+    padding:8px 8px 8px 12px;gap:6px 8px;flex-wrap:wrap;align-content:center;border-radius:14px;
+    box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 0 .5px rgba(255,255,255,.08)}
+  body[data-theme] header .mark b,body[data-theme] header .mark span{display:none}
+  body[data-theme] header .mark svg{width:24px;height:24px}
+  body[data-theme] .war{font-size:14px;flex:1 1 0;min-width:0}
+  /* 2-я строка шапки: перевес полосой + таймер хода */
+  body[data-theme] .tug{order:5;flex:1 1 calc(100% - 110px);min-width:0;gap:8px;font-size:11.5px}
+  body[data-theme] .tug>span{display:none}
+  body[data-theme] .tug strong{font-size:11.5px;font-weight:600}
+  body[data-theme] .tug .t{height:5px}
+  body[data-theme] .turn{order:6;display:block;font-size:0;line-height:1;flex:none}
+  body[data-theme] .turn b{font-size:11.5px;color:var(--soft)}
+  body[data-theme] .turnbtn{display:none}
+  body[data-theme] .icon-btn{width:34px;height:34px;flex:none}
+  /* вкладки карты — лента, листается пальцем */
+  body[data-theme] .maptab{position:fixed;z-index:7;top:calc(max(8px,env(safe-area-inset-top)) + 86px);left:8px;right:56px;
+    overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;border-radius:12px;padding:3px;gap:3px;flex-wrap:nowrap}
+  body[data-theme] .maptab::-webkit-scrollbar{display:none}
+  body[data-theme] .maptab button{flex:none;padding:8px 12px;font-size:12px;white-space:nowrap}
+  body[data-theme] .zoom{position:fixed;z-index:7;top:calc(max(8px,env(safe-area-inset-top)) + 86px);right:8px;gap:6px}
+  body[data-theme] .zoom button{width:40px;height:40px;font-size:18px;border-radius:12px}
+  body[data-theme] #zbox{display:none}
+  /* легенда — свёрнута в строку над шторкой, раскрывается касанием */
+  body[data-theme] .key{position:fixed;z-index:6;left:8px;right:8px;bottom:calc(var(--sheet-h,150px) + 10px);max-width:none;
+    flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:7px 10px;gap:6px 12px;font-size:11px;border-radius:10px;
+    transition:bottom .38s cubic-bezier(.22,1,.36,1),opacity .2s}
+  body[data-theme] .key::-webkit-scrollbar{display:none}
+  body[data-theme] .key span{white-space:nowrap;flex:none}
+  body.sheet-full .key{opacity:0;pointer-events:none}
+  /* подсказка и уведомления */
+  body[data-theme] .hint{position:fixed;z-index:11;top:calc(max(8px,env(safe-area-inset-top)) + 134px);left:8px;right:8px;translate:none;
+    border-radius:12px;font-size:13px;padding:10px 12px;justify-content:space-between}
+  body[data-theme] .toasts{position:fixed;left:8px;right:8px;top:calc(max(8px,env(safe-area-inset-top)) + 88px);bottom:auto;align-items:center}
+  body[data-theme] .tip{position:fixed;left:8px!important;right:8px;top:calc(max(8px,env(safe-area-inset-top)) + 134px)!important;
+    max-width:none;border-radius:12px;padding:10px 12px;font-size:13px;z-index:9;transform:translateY(-6px);transition:opacity .2s,transform .25s}
+  body[data-theme] .tip.on{transform:none}
+  /* шторка */
+  body[data-theme] aside{position:fixed;z-index:10;left:0;right:0;bottom:0;top:auto;width:auto;height:var(--sheet-h,150px);
+    max-height:calc(100dvh - max(8px,env(safe-area-inset-top)) - 64px);border-radius:20px 20px 0 0;
+    padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -12px 40px rgba(0,0,0,.55),0 0 0 .5px rgba(255,255,255,.08);
+    transition:height .38s cubic-bezier(.22,1,.36,1);will-change:height}
+  body.sheet-drag aside{transition:none}
+  .sheet-grab{display:flex;flex:none;align-items:center;justify-content:center;height:26px;touch-action:none;cursor:grab}
+  .sheet-grab i{width:42px;height:5px;border-radius:3px;background:rgba(255,255,255,.28)}
+  body[data-theme] aside .scroll{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  body.sheet-peek aside .scroll{overflow:hidden}
+  body[data-theme] .sec{padding:12px 16px}
+  body[data-theme] .send{margin:8px 12px 10px;padding:13px;font-size:14px}
+  body[data-theme] .savebar{margin:6px 12px 8px}
+  body.sheet-peek aside .savebar,body.sheet-peek aside .result{display:none}
+  body[data-theme] .frontrow{gap:6px}
+  body[data-theme] .frontbtn{padding:11px 4px;font-size:11.5px}
+  body[data-theme] .seg button{padding:12px 4px}
+  body[data-theme] .ulist .u{padding:9px 8px}
+  /* «Обстановка» — внутри шторки (переносится скриптом) */
+  body[data-theme] footer{position:static;display:grid;grid-template-columns:1fr;gap:14px;height:auto;padding:14px 16px 18px;
+    border-radius:0;box-shadow:inset 0 .5px 0 var(--line);background:none}
+  body[data-theme] > footer{display:none}
+  .fold-btn{display:none!important}
+  /* итоги хода — лист снизу */
+  .modal{place-items:end stretch;padding:0}
+  .mbox{width:100%;max-height:88dvh;border-radius:20px 20px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -531,6 +635,7 @@ body[data-theme=mix] .toast{border-radius:0}
   <div class="tug"><strong id="scoreLbl">—</strong><div class="t"><b id="scoreBar" style="width:50%"></b><i></i></div><span style="color:var(--soft)">капитуляция при 85%</span></div>
   <div class="turn" id="turnBox">Ход —<b id="timer">—</b></div>
   <button class="turnbtn" id="turnBtn">Сделать ход сейчас</button>
+  <button class="icon-btn" id="fsBtn" title="На весь экран" aria-label="На весь экран"><svg viewBox="0 0 24 24"><path id="fsIco" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   <button class="icon-btn" id="soundBtn" title="Звук" aria-label="Звук"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="sndWave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg></button>
   <button class="icon-btn" id="refreshBtn" title="Обновить обстановку" aria-label="Обновить"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
 </header>
@@ -540,13 +645,15 @@ body[data-theme=mix] .toast{border-radius:0}
     <defs>
       <pattern id="hatchA" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#5b2633"/><rect width="3.5" height="8" fill="#24467a"/></pattern>
       <pattern id="hatchD" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#24467a"/><rect width="3.5" height="8" fill="#5b2633"/></pattern>
+      <g id="dynPat"></g>
+      <pattern id="hatchC" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#46341a"/><rect width="3.5" height="8" fill="#e0a43a"/></pattern>
       <marker id="ar" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0L10,5L0,10z" fill="#5a93ea"/></marker>
       <marker id="arw" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0L10,5L0,10z" fill="#e8edf4"/></marker>
     </defs>
-    <g id="vp"><g id="gSea"></g><g id="gWorld"></g><g id="gLand"></g><g id="gRelief"></g><g id="gBorders"></g><g id="gNames"></g><g id="gOver"></g><g id="gLbl"></g><g id="gUnits"></g></g>
+    <g id="vp"><g id="gSea"></g><g id="gWorld"></g><g id="gLand"></g><g id="gRelief"></g><g id="gBorders"></g><g id="gNames"></g><g id="gClaim"></g><g id="gOver"></g><g id="gLbl"></g><g id="gMarks"></g><g id="gUnits"></g></g>
   </svg>
   <div class="maptab" role="tablist">
-    <button class="on" data-tab="land">Сухопутный фронт</button><button data-tab="sea">Море</button><button data-tab="air">Небо</button><button data-tab="terrain">Рельеф</button>
+    <button class="on" data-tab="land">Сухопутный фронт</button><button data-tab="sea">Море</button><button data-tab="air">Небо</button><button data-tab="terrain">Рельеф</button><button data-tab="coal" id="coalTab" style="display:none">Коалиция</button>
   </div>
   <button class="fold-btn" id="foldBtn" aria-label="Свернуть панель" onclick="document.body.classList.toggle('fold');this.textContent=document.body.classList.contains('fold')?'‹':'›'">›</button>
   <div class="zoom"><button id="zin" aria-label="Приблизить">+</button><button id="zout" aria-label="Отдалить">−</button><button id="zfit" aria-label="Весь театр" style="font-size:14px">⤢</button><button id="zbox" aria-label="Выделение рамкой" title="Выделение рамкой (или Shift + перетаскивание)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"><rect x="4" y="5" width="16" height="14" rx="2"/></svg></button></div>
@@ -570,6 +677,7 @@ body[data-theme=mix] .toast{border-radius:0}
       <div class="frontrow"><button class="frontbtn" data-front="entrench">Окопаться</button><button class="frontbtn" data-front="hold">Держать</button><button class="frontbtn" data-front="attack">Бить по слабым местам</button></div>
       <div class="note" id="frontNote">Для всех частей на линии фронта (или только выбранных).</div>
     </div>
+    <div class="sec" id="coalBox" style="display:none"></div>
     <div class="sec">
       <h3>Мои соединения</h3>
       <div class="ulist" id="myList"></div>
@@ -620,16 +728,26 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&
 
 async function api(path, opt) {
   const r = await fetch(HOOK + path, opt);
-  if (!r.ok) throw new Error("HTTP " + r.status);
-  return r.status === 204 ? null : r.json();
+  if (r.status === 404 || r.status === 401 || r.status === 403)
+    throw new Error("Ссылка устарела — откройте Штаб заново: !war → война → «Открыть Штаб».");
+  if (!r.ok) throw new Error("Discord не ответил (" + r.status + "). Попробуйте через минуту.");
+  return r.status === 204 ? null : jsonOf(r);
+}
+async function jsonOf(r) {     // Safari на не-JSON отвечает «The string did not match the expected pattern» — даём понятный текст
+  try { return await r.json(); } catch (e) { throw new Error("Обстановка не загрузилась — откройте Штаб заново из !war."); }
 }
 async function loadState() {
-  if (DEMO) return (await fetch((Q.get("demo") ? "demo_" + Q.get("demo").replace(/\W/g, "") : "demo") + ".json?" + Date.now())).json();
-  if (!T || !HOOK) throw new Error("Ссылка неполная — откройте Штаб заново из `!war` в Discord.");
+  if (DEMO) {
+    const name = Q.get("demo") ? "demo_" + Q.get("demo").replace(/\W/g, "") : "demo";
+    let r = await fetch(name + ".json?" + Date.now());
+    if (!r.ok) r = await fetch("demo.json?" + Date.now());        // нет такого демо — показываем основное
+    return jsonOf(r);
+  }
+  if (!T || !HOOK) throw new Error("Ссылка неполная — откройте Штаб заново из Discord: !war → война → «Открыть Штаб».");
   const msg = await api(`/messages/${T.m}`);
   const att = (msg.attachments || [])[0];
   if (!att) throw new Error("Обстановка ещё не выложена — нажмите «Обновить».");
-  return (await fetch(att.url)).json();
+  return jsonOf(await fetch(att.url));
 }
 async function loadGeo(list) {
   const need = list.filter(a3 => !GEO["_" + a3]);
@@ -735,12 +853,19 @@ function fit() {
   const hd = over("header"), as = over("aside"), ft = over("footer");
   const l = 0;
   const t = hd && hd.bottom > box.top && hd.top < box.top + box.height / 3 ? hd.bottom - box.top + 8 : 0;
-  const r = as && as.left < box.right && as.left > box.left + box.width / 2 ? box.right - as.left + 8 : 0;
-  const b = ft && ft.top < box.bottom && ft.top > box.top + box.height / 2 ? box.bottom - ft.top + 8 : 0;
-  const vw = Math.max(200, box.width - l - r), vh = Math.max(160, box.height - t - b);
-  const k = Math.max(PRJ.w / vw, PRJ.h / vh);           // единиц карты на пиксель
+  let r = as && as.left < box.right && as.left > box.left + box.width / 2 ? box.right - as.left + 8 : 0;
+  let b = ft && ft.top < box.bottom && ft.top > box.top + box.height / 2 ? box.bottom - ft.top + 8 : 0;
+  let t2 = t;
+  if (typeof MOBILE !== "undefined" && MOBILE.matches) {      // телефон: сверху шапка и вкладки, снизу шторка и легенда
+    const tabs = over(".maptab"), key = over(".key");
+    t2 = Math.max(t, tabs ? tabs.bottom - box.top + 8 : 0); r = 52;
+    b = as ? Math.max(0, box.bottom - (key ? Math.min(key.top, as.top) : as.top)) + 8 : 0;
+  }
+  const vw = Math.max(200, box.width - l - r), vh = Math.max(160, box.height - t2 - b);
+  let k = Math.max(PRJ.w / vw, PRJ.h / vh);             // единиц карты на пиксель
+  if (typeof MOBILE !== "undefined" && MOBILE.matches) k = Math.max(PRJ.h / vh, PRJ.w / vw * .7);   // узкий экран: крупнее, края театра — пальцем
   const w = box.width * k, h = box.height * k;
-  VB = {x: PRJ.w / 2 - (l + vw / 2) * k, y: PRJ.h / 2 - (t + vh / 2) * k, w, h}; VB0w = w; applyVB();
+  VB = {x: PRJ.w / 2 - (l + vw / 2) * k, y: PRJ.h / 2 - (t2 + vh / 2) * k, w, h}; VB0w = w; applyVB();
 }
 function zoomAt(f, cx, cy) {
   const nw = Math.min(Math.max(PRJ.w * 3, 360 * PRJ.k * PRJ.s * 1.05), Math.max(PRJ.w / 12, VB.w * f)), k = nw / VB.w;
@@ -781,14 +906,14 @@ function zoomAt(f, cx, cy) {
     drag = null; svg.classList.remove("drag");
   });
   svg.addEventListener("click", e => { if (moved) { e.stopPropagation(); e.preventDefault(); } }, true);
-  svg.addEventListener("touchstart", e => { if (e.touches.length === 2) { const [a, b] = e.touches; pinch = {d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)}; } }, {passive: true});
+  svg.addEventListener("touchstart", e => { if (e.touches.length === 2) { const [a, b] = e.touches; pinch = {d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)}; drag = null; moved = true; } }, {passive: true});
   svg.addEventListener("touchmove", e => {
     if (pinch && e.touches.length === 2) {
       const [a, b] = e.touches, d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
       const [x, y] = toSvg((a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2); zoomAt(pinch.d / d, x, y); pinch.d = d;
     }
   }, {passive: true});
-  svg.addEventListener("touchend", () => { pinch = null; });
+  svg.addEventListener("touchend", e => { if (e.touches.length < 2) pinch = null; if (!e.touches.length) setTimeout(() => { moved = false; }, 60); });
   $("zin").onclick = () => zoomAt(1 / 1.3, VB.x + VB.w / 2, VB.y + VB.h / 2);
   $("zout").onclick = () => zoomAt(1.3, VB.x + VB.w / 2, VB.y + VB.h / 2);
   $("zfit").onclick = () => { fit(); drawUnits(); };
@@ -808,6 +933,120 @@ function regionSide(rid) {
   if (r[1] && sc && so && sc !== so) return sc === "a" ? "oa" : "od";
   return sc === "a" ? "ra" : sc === "d" ? "rd" : "n";
 }
+// ───────── коалиция: участники, их цвета и коды ─────────
+let coalMode = null;          // null | {t: "claim"} | {t: "mark", k}
+function coalOn() {          // коалиция хоть на одной стороне — красим армии по участникам
+  const ms = (S && S.coal && S.coal.members) || [];
+  return ms.filter(m => m.side === "a").length > 1 || ms.filter(m => m.side === "d").length > 1;
+}
+function memberBy(name) { return ((S.coal && S.coal.members) || []).find(m => m.n === name); }
+function memberByA3(a3) { return ((S.coal && S.coal.members) || []).find(m => m.a3 === a3); }
+function mixHex(hex, k, base = "#0e1520") {
+  const h = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)), a = h(hex), b = h(base);
+  return "#" + a.map((v, i) => Math.round(b[i] + (v - b[i]) * k).toString(16).padStart(2, "0")).join("");
+}
+function allyLand(a3) {   // земля союзника по коалиции — приглушённым цветом участника (лидеры — классика)
+  const m = memberByA3(a3); return m && !m.lead && m.col ? mixHex(m.col, .48) : null;
+}
+function landCol(a3) {    // цвет земли страны на карте: союзник — своим, враг — своим оттенком, лидеры — классика
+  return allyLand(a3) || (S.a3[a3] === "d" ? (enemyColor(a3) || "#5b2633") : S.a3[a3] === "a" ? "#24467a" : "#222c3a");
+}
+let PATS = {};
+function occPattern(own, occ) {   // штриховка оккупации: фон — земля владельца, штрих — цвет занявшего
+  const bg = landCol(own), fg = memberByA3(occ) && !memberByA3(occ).lead ? memberByA3(occ).col : landCol(occ);
+  const id = "oc" + (bg + fg).replace(/#/g, "");
+  if (!PATS[id]) {
+    PATS[id] = 1;
+    $("dynPat").insertAdjacentHTML("beforeend", `<pattern id="${id}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="${bg}"/><rect width="3.5" height="8" fill="${fg}"/></pattern>`);
+  }
+  return `url(#${id})`;
+}
+const MARK_COL = {strike: "#e05a68", defend: "#5a93ea", rally: "#3fbf7a"}, MARK_L = {strike: "У", defend: "О", rally: "С"};
+function drawClaims() {
+  const g = $("gClaim"); if (!g) return;
+  if (!S.coal || tab !== "coal") { g.innerHTML = ""; return; }
+  const mem = new Set((S.coal.members || []).filter(m => m.side === "a").map(m => m.n));
+  let h = "";
+  for (const [rid, cs0] of Object.entries(S.coal.claims || {})) {
+    const geo = GEO[rid]; if (!geo) continue;
+    const cs = cs0.filter(c => mem.has(c)); if (!cs.length) continue;
+    const col = cs.length > 1 ? "#e0a43a" : (memberBy(cs[0]) || {}).col || "#5a93ea";
+    h += `<path class="claimf" d="${pathOf(geo.rings)}" fill="${cs.length > 1 ? "url(#hatchC)" : col}"/><path class="claim" d="${pathOf(geo.rings)}" stroke="${col}"/>`;
+  }
+  g.innerHTML = h;
+}
+function drawMarks() {
+  const g = $("gMarks"); if (!g) return;
+  const sc = (VB.w / Math.max(300, $("map").clientWidth));
+  g.innerHTML = ((S.coal && S.coal.marks) || []).map(m => {
+    const xy = locXY("R:" + m.r); if (!xy) return "";
+    const r = 10 * sc, col = MARK_COL[m.k] || "#e8edf4";
+    return `<g class="mk" transform="translate(${xy[0]},${xy[1] - 26 * sc})"><circle class="ring" r="${r}" stroke="${col}"/><circle class="dot" r="${r}" fill="${col}"/><text transform="scale(${sc})">${MARK_L[m.k] || "•"}</text></g>`;
+  }).join("");
+}
+function renderCoal() {
+  const box = $("coalBox"), tb = $("coalTab");
+  if (!S.coal || !(S.coal.members || []).length) { box.style.display = "none"; tb.style.display = "none"; return; }
+  box.style.display = ""; tb.style.display = "";
+  const ours = S.coal.members.filter(m => m.side === "a"), theirs = S.coal.members.filter(m => m.side === "d");
+  const ncl = Object.values(S.coal.claims || {}).filter(cs => cs.includes(S.country)).length;
+  const row = m => {
+    const us = S.units.filter(u => u.c === m.n), cv = us.reduce((a, u) => a + u.cv, 0);
+    const known = m.side === "a" || us.length;
+    return `<div class="coalm${m.n === S.country ? " me" : ""}" data-cm="${esc(m.n)}"><i style="background:${m.col}"></i><span class="cd">${esc(m.code)}</span>
+      <div><b>${esc(m.n)}</b><small>${known ? `${us.length} соед. · сила ${m.side === "a" ? fmt(cv) : "~" + fmt(Math.round(cv / 100) * 100)}` : "силы не разведаны"}</small></div>
+      <span class="rl">${m.lead ? "лидер" : "союзник"}</span></div>`;
+  };
+  const kinds = S.coal.kinds || {};
+  box.innerHTML = `<h3>Коалиция</h3>` + ours.map(row).join("") +
+    (theirs.length ? `<div class="coalh">Противник</div>` + theirs.map(row).join("") : "") +
+    `<div class="coalbar">` + (S.coal.pmc ? "" : `<button data-co="claim" class="${coalMode && coalMode.t === "claim" ? "on" : ""}">Заявки на земли · ${ncl}/${S.coal.max}</button>`) +
+    Object.entries(kinds).map(([k, l]) => `<button data-co="mark" data-k="${k}" class="k-${k}${coalMode && coalMode.k === k ? " on" : ""}">${esc(l)}</button>`).join("") +
+    `<button data-co="unmark" class="${coalMode && coalMode.t === "unmark" ? "on" : ""}">Снять метку</button></div>` +
+    `<div class="note">Армии союзников — их цветом, с кодом страны над фишкой. Туман войны общий: что видит один — видят все.</div>`;
+  box.querySelectorAll("[data-cm]").forEach(el => el.onclick = () => { const u = S.units.find(x => x.c === el.dataset.cm); if (u) centerOn(u.loc); });
+  box.querySelectorAll("[data-co]").forEach(el => el.onclick = () => {
+    SFX.play("click");
+    const t = el.dataset.co, k = el.dataset.k || null;
+    const same = coalMode && coalMode.t === t && coalMode.k === k;
+    coalMode = same ? null : {t, k};
+    mode = null; if (coalMode) sheetFor("target");
+    if (coalMode && coalMode.t === "claim" && tab !== "coal") document.querySelector('.maptab button[data-tab="coal"]').click();
+    setHint(!coalMode ? "" : coalMode.t === "claim" ? "Нажмите на область противника — поставить или снять заявку" :
+      coalMode.t === "unmark" ? "Нажмите на метку на карте, чтобы снять её" : `Нажмите на область — метка «${kinds[k]}» для всей коалиции`);
+    renderCoal(); highlightClaimable();
+  });
+}
+function highlightClaimable() {
+  const ok = new Set(coalMode && coalMode.t === "claim" ? (S.coal.claimable || []) : []);
+  for (const el of document.querySelectorAll(".rg")) el.classList.toggle("claimable", ok.has(el.dataset.r));
+}
+async function coalOp(body) {
+  try {
+    const ans = await sendToBot("WARCOAL", body);
+    const good = ans.startsWith("WAROK");
+    toast(ans.replace(/^WAR(OK|ERR)\s*/, ""), good ? "good" : "bad"); SFX.play(good ? "order" : "error");
+    if (DEMO && good && body.op === "claim") {          // демо: применяем у себя
+      const cs = S.coal.claims[body.r] = S.coal.claims[body.r] || [];
+      const i = cs.indexOf(S.country); i >= 0 ? cs.splice(i, 1) : cs.push(S.country); if (!cs.length) delete S.coal.claims[body.r];
+      renderCoal(); drawClaims(); return;
+    }
+    if (DEMO && good && body.op === "mark") {
+      S.coal.marks = (S.coal.marks || []).filter(m => m.r !== body.r);
+      if (body.k) S.coal.marks.push({r: body.r, k: body.k, by: S.country}); drawMarks(); return;
+    }
+    await refresh(false);
+  } catch (e) { toast(e.message, "bad"); }
+}
+function onCoalClick(rid) {
+  if (!coalMode || !rid) return false;
+  if (coalMode.t === "claim") {
+    if (!(S.coal.claimable || []).includes(rid)) { setHint("Заявки — только на области главного противника (подсвечены)"); return true; }
+    coalOp({op: "claim", r: rid}); return true;
+  }
+  if (coalMode.t === "unmark") { coalOp({op: "mark", r: rid, k: null}); return true; }
+  coalOp({op: "mark", r: rid, k: coalMode.k}); coalMode = null; setHint(""); renderCoal(); return true;
+}
 function drawMap() {
   const gl = $("gLand"), gs = $("gSea"), lb = $("gLbl");
   let h = "";
@@ -822,7 +1061,8 @@ function drawMap() {
   for (const rid of Object.keys(S.regions)) {
     const g = GEO[rid]; if (!g) continue;
     const r = S.regions[rid], cls = regionSide(rid);
-    const ec = cls === "rd" ? enemyColor(r[1] || r[0]) : null;
+    const ec = cls === "rd" ? enemyColor(r[1] || r[0]) : cls === "ra" ? allyLand(r[1] || r[0]) :
+      (cls === "oa" || cls === "od") && coalOn() ? occPattern(r[0], r[1]) : null;
     const fill = tab === "terrain" ? ` style="fill:${TERRAIN_COL[r[2]] || "#3d4b38"}"` : ec ? ` style="fill:${ec}"` : "";
     h += `<path class="rg ${cls}${r[4] >= 0 ? " fight" : ""}" data-r="${rid}" d="${pathOf(g.rings)}"${fill}/>`;
   }
@@ -835,7 +1075,8 @@ function drawMap() {
     const own = S.wown[rid], occ = (S.wocc || {})[rid], cur = occ || own;
     const sd = S.a3[cur];
     const cls = sd === "a" ? "ra" : sd === "d" ? "rd" : partners.has(cur) ? "rp" : "n";
-    hw += `<path class="rg w ${cls}" data-r="${rid}" d="${pathOf(rings)}"/>`;
+    const al = sd === "a" ? allyLand(cur) : null;
+    hw += `<path class="rg w ${cls}" data-r="${rid}" d="${pathOf(rings)}"${al ? ` style="fill:${al}"` : ""}/>`;
   }
   $("gWorld").innerHTML = hw;
   $("gWorld").style.opacity = tab === "sea" ? .55 : 1;
@@ -857,7 +1098,7 @@ function drawMap() {
   drawBorders(); drawNames(); drawRelief();
   $("gRelief").style.display = tab === "terrain" ? "none" : "";
   $("gLand").style.opacity = tab === "sea" ? .55 : 1;
-  drawUnits(); drawKey();
+  drawClaims(); drawUnits(); drawKey(); if (coalMode) highlightClaimable();
 }
 function drawRelief() {
   const g = $("gRelief"); if (!g || !PRJ.s) return;
@@ -907,12 +1148,12 @@ function chipSvg(k, side) {
 function drawUnits() {
   const g = $("gUnits"); if (!S) return;
   // фишка — постоянного размера на экране (~32×19 px), при любом масштабе карты
-  const scale = (VB.w / Math.max(300, $("map").clientWidth)) * 0.72;
+  const scale = (VB.w / Math.max(300, $("map").clientWidth)) * (typeof MOBILE !== "undefined" && MOBILE.matches ? 0.92 : 0.72);
   const stacks = {};
   for (const u of S.units) {
     const xy = locXY(u.loc); if (!xy || u.loc.startsWith("B:")) continue;
-    const key = u.loc + "|" + u.side;
-    (stacks[key] = stacks[key] || {xy, us: []}).us.push(u);
+    const key = u.loc + "|" + u.side + (coalOn() ? "|" + u.c : "");      // коалиция: у каждого участника своя стопка
+    (stacks[key] = stacks[key] || {xy, us: [], loc: u.loc}).us.push(u);
   }
   let h = "";
   // радиусы (небо) и стрелки приказов
@@ -929,13 +1170,15 @@ function drawUnits() {
     const atk = isHostileLoc(tgt);
     h += `<path class="mv${ally ? " ally" : ""}${atk ? " atk" : ""}" marker-end="url(#${atk ? "arw" : "ar"})" d="M${a[0]},${a[1]} Q${mx},${my} ${b[0]},${b[1]}"/>`;
   }
-  const W = 44 * scale, H = 26 * scale;
+  const W = 44 * scale, H = 26 * scale, multi = coalOn();
+  const fan = {};                                     // несколько участников в одной области — веером
+  for (const st of Object.values(stacks)) { const k = st.loc + "|" + st.us[0].side; st.fi = fan[k] = (fan[k] ?? -1) + 1; }
   for (const st of Object.values(stacks)) {
     st.us.sort((a, b) => (b.mine - a.mine) || (b.cv - a.cv));
     const top = st.us.find(u => sel && u.id === sel.id) || st.us[0];
-    const off = st.side === "d" ? 1 : -1;
-    const [cx, cy] = [st.xy[0] + (top.side === S.side ? -W * .2 : W * .4), st.xy[1] + (top.side === S.side ? 0 : H * .5)];
-    const col = top.side === "a" ? "#2f6fd1" : "#b0394c";
+    const fx = st.fi * W * .62, fy = st.fi * H * .34;
+    const [cx, cy] = [st.xy[0] + (top.side === S.side ? -W * .2 - fx : W * .4 + fx), st.xy[1] + (top.side === S.side ? -fy : H * .5 + fy)];
+    const col = top.col || (top.side === "a" ? "#2f6fd1" : "#b0394c");
     const isSel = st.us.some(u => selIds.has(u.id)), isPend = st.us.some(u => pending[u.id]);
     const strength = Math.max(.05, Math.min(1, top.s ?? 1));
     const tx = cx - W / 2, ty = cy - H / 2;
@@ -946,10 +1189,12 @@ function drawUnits() {
     h += `<g class="bob"><g transform="translate(7.5,3) scale(.8)" style="color:#17202c;--bg:#f1f4f8">${chipSvg(top.k).replace('<svg viewBox="0 0 40 20" fill="currentColor">', '<g fill="#17202c">').replace("</svg>", "</g>")}</g></g>`;
     h += `<rect class="bar0" x="7" y="21.5" width="34" height="2"/><rect x="7" y="21.5" width="${34 * strength}" height="2" fill="${col}"/>`;
     if (st.us.length > 1) h += `<rect x="36" y="-7" width="${st.us.length > 9 ? 16 : 12}" height="11" rx="3" fill="${col}" stroke="#0e1520" stroke-width="1.5"/><text class="cnt" x="${st.us.length > 9 ? 44 : 42}" y="1.5">${st.us.length}</text>`;
+    if (multi && top.code) h += `<text class="code" x="1" y="-4" fill="${col}">${esc(top.code)}</text>`;
     if (VB.w / Math.max(300, $("map").clientWidth) < 1.6) h += `<text class="nm" x="22" y="40">${esc(shortName(top))}</text>`;
     h += `</g>`;
   }
   g.innerHTML = h;
+  drawMarks();
   if (Object.keys(MOVES).length) animateMoves();
 }
 // анимация перемещения фишек после хода
@@ -978,6 +1223,13 @@ function radiusSvg(u) {
 }
 function drawKey() {
   const A = Object.entries(S.a3).filter(([, v]) => v === "a").map(([k]) => S.names[k] || k).join(", ");
+  if (coalOn() && tab !== "terrain") {         // коалиция: цвет → страна (фишки и земля), заявки, метки
+    $("key").innerHTML = S.coal.members.map(m => `<span><i style="background:${m.col}"></i><b style="font:700 11px 'JetBrains Mono',monospace;color:var(--soft)">${esc(m.code)}</b> ${esc(m.n)}</span>`).join("") +
+      (tab === "coal" ? `<span><i style="background:repeating-linear-gradient(45deg,#e0a43a 0 3px,#46341a 3px 7px)"></i>спорная заявка</span>` :
+        `<span><i style="background:repeating-linear-gradient(45deg,#24467a 0 3px,#5b2633 3px 8px)"></i>оккупация</span><span><i style="border:2px solid #e0a43a"></i>идёт штурм</span>`) +
+      `<span><i style="background:#e05a68;border-radius:50%"></i>метки: удар · оборона · сбор</span>`;
+    return;
+  }
   const items = tab === "terrain"
     ? Object.entries(S.terrain).map(([k, v]) => `<span><i style="background:${TERRAIN_COL[k]}"></i>${esc(v)}</span>`).join("")
     : `<span><i style="background:var(--aland)"></i>${esc(A)}</span>` + (S.enemies || [{n: S.war.def, a3: ""}]).map((e, i) => `<span><i style="background:${ENEMY_COLS[i % ENEMY_COLS.length]}"></i>${esc(e.n)}</span>`).join("") +
@@ -1017,6 +1269,7 @@ function orderText(o) {
 }
 function selectedUnits() { return S.units.filter(u => selIds.has(u.id)); }
 function selectMany(us) {
+  sheetFor("select", us && us[0] && us[0].loc);
   us = us.filter(u => u && u.mine);
   if (!us.length) { select(null); return; }
   if (us.length === 1) { select(us[0]); return; }
@@ -1024,6 +1277,7 @@ function selectMany(us) {
   SFX.play("select", sel.d); renderSel(); renderList(); drawUnits(); highlight();
 }
 function select(u) {
+  sheetFor("select", u && u.loc);
   sel = u; selIds = new Set(u ? [u.id] : []); mode = null; setHint(""); if (u) SFX.play("select", u.d);
   renderSel(); renderList(); drawUnits(); highlight();
 }
@@ -1114,12 +1368,12 @@ function chooseOrder(t, need, dom) {
     zone: "Нажмите на морскую зону, куда плыть", zcoast: "Нажмите на прибрежную область для обстрела",
     air: (sel && sel.d === "missile" && sel.as) ? "Нажмите на цель в пределах радиуса — область или морскую зону с флотом врага" : "Нажмите на цель в пределах радиуса", airopt: "Нажмите на область для прикрытия (или ещё раз «Прикрытие» — над базой)",
     ownair: "Нажмите на свою область для новой базы"}[need];
-  setHint(txt);
+  setHint(txt); sheetFor("target");
   if (need === "airopt") { const b = document.querySelector('#orderBox button[data-o="cover"]'); b && (b.onclick = () => { setOrder(sel, {t: "cover"}); }); }
   highlight();
 }
 function setHint(t) { $("hintT").textContent = t; $("hint").classList.toggle("on", !!t); }
-$("hintX").onclick = () => { mode = null; setHint(""); highlight(); renderSel(); };
+$("hintX").onclick = () => { mode = null; coalMode = null; setHint(""); highlight(); renderSel(); if (S) { renderCoal(); highlightClaimable(); } };
 function toast(text, kind = "") {
   const el = document.createElement("div"); el.className = "toast " + kind; el.textContent = text;
   $("toasts").appendChild(el);
@@ -1166,6 +1420,7 @@ function validTarget(id, kind) {
 }
 function setOrder(u, o) { setOrders([u], o); }
 function setOrders(us, o) {
+  try { navigator.vibrate && navigator.vibrate(12); } catch (e) {}
   for (const u of us) pending[u.id] = o;
   mode = null; setHint("");
   toast(us.length > 1 ? `${us.length} соединений: ${orderText(o)}` : `${us[0].n}: ${orderText(o)}`); SFX.play("order");
@@ -1215,6 +1470,13 @@ function onMapClick(e) {
     return;
   }
   const id = t.dataset.r || t.dataset.z;
+  if (coalMode && t.dataset.r && onCoalClick(t.dataset.r)) return;
+  if (!mode && typeof MOBILE !== "undefined" && MOBILE.matches) {     // телефон: тап по области — карточка с данными
+    const ev = new MouseEvent("mousemove", {bubbles: true, clientX: e.clientX, clientY: e.clientY}); ev.fromTap = true;
+    t.dispatchEvent(ev);
+    clearTimeout(onMapClick._t); onMapClick._t = setTimeout(() => $("tip").classList.remove("on"), 2600);
+    return;
+  }
   if (mode) {
     if (validTarget(id, t.dataset.r ? "R" : "Z")) targetPicked(id);
     else setHint("Сюда нельзя — выберите подсвеченную цель");
@@ -1224,14 +1486,16 @@ function targetPicked(id) {
   const t = mode.t, o = {t};
   if (["move", "retreat", "land", "rebase", "amph"].includes(t)) o.to = id; else o.at = id;
   setOrders(mode.units || [sel], o);
+  if (MOBILE.matches) setSheet("half");          // телефон: приказ отдан — шторка снова показывает соединение
 }
 $("svg").addEventListener("click", onMapClick);
 $("svg").addEventListener("mousemove", e => {
+  if (typeof MOBILE !== "undefined" && MOBILE.matches && !e.fromTap) return;   // телефон: подсказка только по тапу на область
   const t = e.target.closest("[data-r],[data-z],[data-u]"), tip = $("tip");
   if (!t) { tip.classList.remove("on"); return; }
   let h = "";
   if (t.dataset.u) { const u = S.units.find(x => x.id === t.dataset.u); const n = S.units.filter(x => x.loc === u.loc && x.side === u.side).length;
-    h = `<b>${esc(u.mine || u.side === S.side ? u.n : "Противник")}</b><small>${esc(u.c)} · ${DOMAIN[u.d]} · сила ${u.mine || u.side === S.side ? fmt(u.cv) : "~" + fmt(u.cv)}${n > 1 ? " · в стопке " + n : ""}${!u.mine && u.side === S.side && u.o && u.o.t ? " · " + esc(orderText(u.o)) : ""}</small>`; }
+    h = `<b>${esc(u.mine || u.side === S.side ? u.n : "Противник")}</b><small>${u.col ? `<b style="color:${u.col}">${esc(u.code || "")}</b> ` : ""}${esc(u.c)} · ${DOMAIN[u.d]} · сила ${u.mine || u.side === S.side ? fmt(u.cv) : "~" + fmt(u.cv)}${n > 1 ? " · в стопке " + n : ""}${!u.mine && u.side === S.side && u.o && u.o.t ? " · " + esc(orderText(u.o)) : ""}</small>`; }
   else if (t.dataset.r && mode && mode.need === "region" && sel && isHostileLoc(t.dataset.r)) {
     const f = forecast(sel, t.dataset.r);
     h = `<b>Атака: ${esc(S.rname[t.dataset.r])}</b><small>${esc(S.terrain[S.regions[t.dataset.r][2]] || "")}${f.river ? " · река" : ""}</small><small>ваши ~${fmt(f.myCv)} против ~${fmt(f.ecv)} · <b style="color:${f.lvl[1]}">${f.lvl[0]}</b></small>`; }
@@ -1240,7 +1504,10 @@ $("svg").addEventListener("mousemove", e => {
     const p = (S.partners || []).includes(own);
     h = `<b>${esc(nm)}</b><small>${p ? "право прохода — войска могут идти через эту страну" : S.a3[own] === "a" ? "союзник" : S.a3[own] === "d" ? "противник" : "нейтральная страна — проход закрыт"}</small>`; }
   else if (t.dataset.r) { const r = S.regions[t.dataset.r]; const own = S.names[r[0]] || r[0], occ = r[1] ? S.names[r[1]] || r[1] : "";
-    h = `<b>${esc(S.rname[t.dataset.r])}</b><small>${esc(own)}${occ && occ !== own ? " · занята: " + esc(occ) : ""}</small><small>${esc(S.terrain[r[2]] || "")}${r[3] ? " · река " + esc(r[3]) : ""}${r[4] >= 0 ? " · штурм " + r[4] + "%" : ""}</small>`; }
+    const cl = S.coal && (S.coal.claims || {})[t.dataset.r], mk = S.coal && (S.coal.marks || []).find(m => m.r === t.dataset.r);
+    h = `<b>${esc(S.rname[t.dataset.r])}</b><small>${esc(own)}${occ && occ !== own ? " · занята: " + esc(occ) : ""}</small><small>${esc(S.terrain[r[2]] || "")}${r[3] ? " · река " + esc(r[3]) : ""}${r[4] >= 0 ? " · штурм " + r[4] + "%" : ""}</small>` +
+      (cl && cl.length ? `<small style="color:${cl.length > 1 ? "var(--warn)" : "var(--a2)"}">заявки: ${esc(cl.join(", "))}${cl.length > 1 ? " — спор" : ""}</small>` : "") +
+      (mk ? `<small style="color:${MARK_COL[mk.k]}">метка: ${esc((S.coal.kinds || {})[mk.k] || mk.k)} · ${esc(mk.by)}</small>` : ""); }
   else { const z = SEAS[t.dataset.z]; h = `<b>${esc(z ? z[0] : t.dataset.z)}</b><small>морская зона</small>`; }
   tip.innerHTML = h; tip.classList.add("on");
   const b = $("map").getBoundingClientRect(); let x = e.clientX - b.left + 14, y = e.clientY - b.top + 14;
@@ -1275,7 +1542,7 @@ function renderList() {
     const byC = {};
     for (const u of allies) (byC[u.c] = byC[u.c] || []).push(u);
     for (const [c, us] of Object.entries(byC))
-      ah += `<div class="allyh">Приказы союзника · ${esc(c)}</div>` + us.map(u => `<div class="u ally" data-ally="${esc(u.id)}"><div class="chip" style="--side:#c9a24a">${chipSvg(u.k)}</div>
+      ah += `<div class="allyh" style="color:${us[0].col || "#c9a24a"}">Приказы союзника · ${esc(c)}</div>` + us.map(u => `<div class="u ally" data-ally="${esc(u.id)}"><div class="chip" style="--side:${u.col || "#c9a24a"}">${chipSvg(u.k)}</div>
         <div><b>${esc(u.n)}</b><small>${esc(locLabel(u.loc))} · ${fmt(u.cv)}</small></div><div class="go">${esc(orderText(u.o))}</div></div>`).join("");
   }
   $("myList").innerHTML = (mine.length ? h : `<div class="note">У вас нет готовых соединений. Сформируйте их в <b>!army</b>.</div>`) + ah;
@@ -1365,6 +1632,17 @@ async function refresh(ask = true) {
 }
 $("refreshBtn").onclick = () => { SFX.play("click"); refresh(true); };
 function soundIcon() { $("sndWave").style.display = SFX.on ? "" : "none"; $("soundBtn").style.opacity = SFX.on ? 1 : .55; }
+(function fullscreen() {   // на весь экран — без вкладок и адресной строки браузера (на iPhone браузер этого не умеет)
+  const b = $("fsBtn"), de = document.documentElement;
+  const req = de.requestFullscreen || de.webkitRequestFullscreen, exit = document.exitFullscreen || document.webkitExitFullscreen;
+  if (!req || !(document.fullscreenEnabled || document.webkitFullscreenEnabled)) { b.style.display = "none"; return; }
+  const isFs = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const ico = () => { $("fsIco").setAttribute("d", isFs() ? "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" : "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5");
+    b.title = isFs() ? "Выйти из полноэкранного режима" : "На весь экран"; };
+  b.onclick = () => { SFX.play("click"); isFs() ? exit.call(document) : req.call(de); };
+  document.addEventListener("fullscreenchange", () => { ico(); setTimeout(() => { if (S) { fit(); drawUnits(); } }, 120); });
+  document.addEventListener("webkitfullscreenchange", ico);
+})();
 $("soundBtn").onclick = () => { SFX.toggle(); soundIcon(); toast(SFX.on ? "Звук включён" : "Звук выключен"); };
 document.addEventListener("pointerdown", () => SFX.unlock(), {once: true});
 soundIcon();
@@ -1426,7 +1704,7 @@ $("turnBtn").onclick = async () => {
 document.querySelectorAll(".maptab button").forEach(b => b.onclick = () => {
   document.querySelectorAll(".maptab button").forEach(x => x.classList.toggle("on", x === b)); tab = b.dataset.tab; drawMap(); highlight();
 });
-document.addEventListener("keydown", e => { if (e.key === "Escape") { mode = null; setHint(""); highlight(); $("repModal").classList.remove("on"); } });
+document.addEventListener("keydown", e => { if (e.key === "Escape") { mode = null; coalMode = null; if (S) { renderCoal(); highlightClaimable(); } setHint(""); highlight(); $("repModal").classList.remove("on"); } });
 
 // ───────── шапка, таймер, сводка ─────────
 function renderHeader() {
@@ -1464,7 +1742,7 @@ function renderFooter() {
 }
 function renderAll(first) {
   renderHeader(); if (first) setupProjection(); drawMap(); if (first) fit(); drawUnits();
-  renderSel(); renderList(); renderPending(); renderFooter(); tick(); highlight();
+  renderSel(); renderList(); renderCoal(); renderPending(); renderFooter(); tick(); highlight();
 }
 window.addEventListener("resize", () => { if (S) { fit(); drawUnits(); } });
 
@@ -1475,6 +1753,7 @@ window.addEventListener("resize", () => { if (S) { fit(); drawUnits(); } });
     await loadGeo(S.geo);
     renderAll(true);
     $("loading").classList.add("off");
+    if (Q.get("tab")) { const b = document.querySelector(`.maptab button[data-tab="${Q.get("tab").replace(/\W/g, "")}"]`); b && b.click(); }
     const first = S.units.find(u => u.mine && u.d === "land"); if (first) { /* не выбираем автоматически — игрок сам */ }
     if (DEMO && Q.get("sel")) {   // демо: показать выбранное соединение и режим приказа (?demo=…&sel=F1&mode=amph)
       const u = S.units.find(x => x.id === Q.get("sel")); if (u) { select(u); if (Q.get("mode")) chooseOrder(Q.get("mode"), Q.get("mode")); }
@@ -1482,6 +1761,82 @@ window.addEventListener("resize", () => { if (S) { fit(); drawUnits(); } });
   } catch (e) {
     $("loadT").textContent = "Штаб не открылся"; $("loadS").textContent = e.message;
   }
+})();
+
+// ── телефон: шторка снизу (перетаскивание, три положения), «Обстановка» внутри шторки ──
+const MOBILE = window.matchMedia("(max-width:820px) and (orientation:portrait), (max-width:560px)");
+const SHEET = {state: "peek"};
+function sheetHeights() {
+  const top = document.querySelector("header").getBoundingClientRect().bottom + 8;
+  const full = window.innerHeight - top, sel = $("selBox");
+  const peek = Math.min(full * .45, 26 + (sel ? sel.offsetHeight : 120) + 4);
+  return {peek: Math.max(120, peek), half: Math.round(window.innerHeight * .52), full};
+}
+function setSheet(state, px) {
+  if (!MOBILE.matches) return;
+  const H = sheetHeights();
+  if (state) SHEET.state = state;
+  const h = px != null ? px : H[SHEET.state];
+  document.documentElement.style.setProperty("--sheet-h", Math.round(Math.min(H.full, Math.max(96, h))) + "px");
+  document.body.classList.toggle("sheet-peek", SHEET.state === "peek" && px == null);
+  document.body.classList.toggle("sheet-full", SHEET.state === "full" && px == null);
+}
+function sheetFor(event, loc) {   // куда двигать шторку по действию игрока
+  if (!MOBILE.matches) return;
+  $("tip").classList.remove("on");
+  if (event === "target") setSheet("peek");
+  else if (event === "select" && SHEET.state === "peek") setSheet("half");
+  if (event === "select" && loc) requestAnimationFrame(() => centerVisible(loc));
+}
+function centerVisible(loc) {    // телефон: соединение — в середину видимой карты (между шапкой и шторкой)
+  const xy = locXY(loc); if (!xy) return;
+  const box = $("map").getBoundingClientRect(), top = document.querySelector(".maptab").getBoundingClientRect().bottom;
+  const bot = window.innerHeight - parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sheet-h") || "150");
+  const cy = (top + bot) / 2 - box.top, k = VB.h / box.height;
+  VB.x = xy[0] - VB.w / 2; VB.y = xy[1] - cy * k; applyVB(); drawUnits();
+}
+(function sheet() {
+  const aside = document.querySelector("aside"), grab = document.createElement("div");
+  grab.className = "sheet-grab"; grab.innerHTML = "<i></i>"; aside.prepend(grab);
+  const foot = document.querySelector("footer"), home = foot.parentNode, scroll = aside.querySelector(".scroll");
+  function place() {
+    if (MOBILE.matches) { if (foot.parentNode !== scroll) scroll.appendChild(foot); setSheet(); }
+    else { if (foot.parentNode !== home) home.appendChild(foot); document.documentElement.style.removeProperty("--sheet-h"); }
+  }
+  const hintX = $("hintX"), hintTxt = hintX.textContent;
+  const labels = () => { hintX.textContent = MOBILE.matches ? "Отмена" : hintTxt; };
+  MOBILE.addEventListener("change", () => { place(); labels(); }); labels();
+  window.addEventListener("resize", () => MOBILE.matches && setSheet());
+  let d = null;
+  const start = (y, fromScroll) => { d = {y, h: aside.getBoundingClientRect().height, t: performance.now(), fromScroll}; document.body.classList.add("sheet-drag"); };
+  const move = y => { if (!d) return; setSheet(null, d.h + (d.y - y)); };
+  const end = y => {
+    if (!d) return;
+    if (Math.abs(d.y - y) <= 6) { d = null; document.body.classList.remove("sheet-drag"); return; }
+    const H = sheetHeights(), h = d.h + (d.y - y), v = (d.y - y) / Math.max(1, performance.now() - d.t);   // px/мс, вверх > 0
+    document.body.classList.remove("sheet-drag");
+    let st;
+    if (Math.abs(v) > .45) st = v > 0 ? (h > H.half ? "full" : "half") : (h < H.half ? "peek" : "half");
+    else st = ["peek", "half", "full"].reduce((a, k) => Math.abs(H[k] - h) < Math.abs(H[a] - h) ? k : a, "peek");
+    d = null; setSheet(st);
+  };
+  let dragged = false;
+  grab.addEventListener("pointerdown", e => { grab.setPointerCapture(e.pointerId); dragged = false; start(e.clientY); });
+  grab.addEventListener("pointermove", e => { if (d && Math.abs(e.clientY - d.y) > 6) dragged = true; move(e.clientY); });
+  grab.addEventListener("pointerup", e => end(e.clientY));
+  grab.addEventListener("pointercancel", e => end(e.clientY));
+  grab.addEventListener("click", () => { if (dragged) return; setSheet(SHEET.state === "peek" ? "half" : SHEET.state === "half" ? "full" : "peek"); });
+  // тянуть можно и за содержимое: в «peek» — всегда, иначе — когда список прокручен к началу и тянут вниз
+  let ts = null;
+  scroll.addEventListener("touchstart", e => { if (!MOBILE.matches) return; ts = {y: e.touches[0].clientY, top: scroll.scrollTop}; }, {passive: true});
+  scroll.addEventListener("touchmove", e => {
+    if (!ts || !MOBILE.matches) return;
+    const y = e.touches[0].clientY, dy = y - ts.y;
+    if (!d && Math.abs(dy) > 8 && (SHEET.state === "peek" || (ts.top <= 0 && dy > 0))) start(ts.y, true);
+    if (d) { move(y); e.preventDefault(); }
+  }, {passive: false});
+  scroll.addEventListener("touchend", e => { if (d) end(e.changedTouches[0].clientY); ts = null; });
+  place();
 })();
 
 // ── NOVA: волна и «пружинка» на любых кнопках (кнопки перерисовываются — делегирование на документ) ──
