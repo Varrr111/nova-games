@@ -9,9 +9,7 @@
 <meta name="theme-color" content="#0e1520">
 <title>Nova Destiny — Штаб</title>
 <link rel="icon" href="../tree/brand/avatar.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&family=Russo+One&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="vendor/fonts/fonts.css" rel="stylesheet">
 <script src="icons.js"></script>
 <script src="sfx.js"></script>
 <style>
@@ -729,6 +727,30 @@ if (HOOK && !LOCAL && !/^https:\/\/(discord|discordapp)\.com\/api\/webhooks\//.t
 let T = null;
 try { if (TOK) T = JSON.parse(decodeURIComponent(escape(atob(TOK.replace(/-/g, "+").replace(/_/g, "/"))))); } catch (e) { T = null; }
 const DEMO = Q.has("demo");
+// Штаб внутри Discord (Activity): Discord добавляет к адресу frame_id и instance_id. Вход — через Discord SDK,
+// данные и приказы — напрямую у бота (/api, проксирует Discord). В браузере — как раньше, по ссылке с токеном.
+const DISCORD = Q.has("frame_id") && Q.has("instance_id");
+let WANT_WAR = 0;           // Discord: какую из своих войн показать (переключение — в «Обстановке»)
+let DTOKEN = "";
+async function dapi(path, opt = {}) {
+  const r = await fetch("/api" + path, {...opt, headers: {...(opt.headers || {}), Authorization: "Bearer " + DTOKEN, "Content-Type": "application/json"}});
+  let b = null; try { b = await r.json(); } catch (e) {}
+  if (!r.ok) throw new Error((b && b.error) || "Сервер Штаба не ответил (" + r.status + ").");
+  return b;
+}
+async function discordLogin() {
+  $("loadS").textContent = "вход через Discord…";
+  await new Promise((ok, bad) => { const sc = document.createElement("script"); sc.src = "vendor/discord-sdk.js"; sc.onload = ok; sc.onerror = () => bad(new Error("Не загрузился Discord SDK")); document.head.appendChild(sc); });
+  const h = await (await fetch("/api/health")).json();
+  const sdk = new window.DiscordSDK(h.app);
+  await sdk.ready();
+  const {code} = await sdk.commands.authorize({client_id: h.app, response_type: "code", state: "", prompt: "none", scope: ["identify"]});
+  const t = await (await fetch("/api/token", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({code})})).json();
+  if (!t.access_token) throw new Error(t.error || "Discord не подтвердил вход.");
+  DTOKEN = t.access_token;
+  await sdk.commands.authenticate({access_token: DTOKEN});
+  document.body.classList.add("in-discord");
+}
 
 let S = null;                 // состояние войны
 const GEO = {};               // rid → {n, rings}
@@ -756,6 +778,7 @@ async function jsonOf(r) {     // Safari на не-JSON отвечает «The s
   try { return await r.json(); } catch (e) { throw new Error("Обстановка не загрузилась — откройте Штаб заново из !war."); }
 }
 async function loadState() {
+  if (DISCORD) { if (!DTOKEN) await discordLogin(); const w = WANT_WAR || (S && S.war && S.war.id); return dapi("/state" + (w ? "?w=" + w : "")); }
   if (DEMO) {
     const name = Q.get("demo") ? "demo_" + Q.get("demo").replace(/\W/g, "") : "demo";
     let r = await fetch(name + ".json?" + Date.now());
@@ -1744,6 +1767,12 @@ const plural = (n, a, b, c) => (n % 10 === 1 && n % 100 !== 11 ? a : n % 10 >= 2
 
 // ───────── связь с ботом ─────────
 async function sendToBot(kind, payload) {
+  if (DISCORD) {                // внутри Discord — сразу к боту, тот же формат ответа «WAROK …»
+    if (kind === "WARSTATE") return "WAROK обновлено";
+    const path = {WARORD: "/orders", WARGRP: "/group", WARCOAL: "/coal"}[kind];
+    try { return (await dapi(path, {method: "POST", body: JSON.stringify(payload)})).text; }
+    catch (e) { return "WARERR " + e.message; }
+  }
   if (DEMO) { await new Promise(r => setTimeout(r, 700)); return kind === "WARORD" ? "WAROK " + payload.o.length + "/" + payload.o.length + "\n" + payload.o.map(o => "+принято").join("\n") : "WAROK обновлено"; }
   const msg = await api("?wait=true", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({content: kind + " " + JSON.stringify({t: TOK, ...payload})})});
   for (let i = 0; i < 24; i++) {
@@ -1880,10 +1909,13 @@ function renderFooter() {
   const battles = Object.entries(S.regions).filter(([, r]) => r[4] >= 0);
   const occMine = Object.values(S.regions).filter(r => r[1] && S.a3[r[1]] === S.side && S.a3[r[0]] !== S.side).length;
   const occTheirs = Object.values(S.regions).filter(r => r[1] && S.a3[r[1]] && S.a3[r[1]] !== S.side && S.a3[r[0]] === S.side).length;
-  const wl = (S.wars || []).map(x => { const v = x.mine === "a" ? x.score : -x.score; return `№${x.id} против ${esc(x.mine === "a" ? x.def : x.att)} <b style="color:${v >= 0 ? "var(--a2)" : "var(--d2)"}">${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(0)}%</b>`; }).join(" · ");
+  const wl = (S.wars || []).map(x => { const v = x.mine === "a" ? x.score : -x.score;
+    const cur = x.id === w.id, link = DISCORD && !cur && (S.wars || []).length > 1;
+    return `<${link ? `a href="#" data-war="${x.id}" style="color:inherit;text-decoration:underline dotted"` : "span"}>${cur && (S.wars || []).length > 1 ? "<b>" : ""}№${x.id} против ${esc(x.mine === "a" ? x.def : x.att)}${cur && (S.wars || []).length > 1 ? "</b>" : ""}</${link ? "a" : "span"}> <b style="color:${v >= 0 ? "var(--a2)" : "var(--d2)"}">${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(0)}%</b>`; }).join(" · ");
   $("sitText").innerHTML = (wl ? `Войны: ${wl}.<br>` : "") + `Ваших соединений: <b>${mine.length}</b> (сила ${fmt(mine.reduce((a, u) => a + u.cv, 0))}). Занято нами областей: <b>${occMine}</b>, потеряно: <b>${occTheirs}</b>.` +
     (w.offer ? ` Есть предложение мира от <b>${esc(w.offer.by)}</b> — ответ в Discord (<b>!war</b>).` : "") +
     ` Ход войны — каждые 2 часа; без приказа войска держат позиции.`;
+  document.querySelectorAll("[data-war]").forEach(a => a.onclick = ev => { ev.preventDefault(); WANT_WAR = +a.dataset.war; sel = null; selIds = new Set(); refresh(false).then(() => { setupProjection(); fit(); drawMap(); }); });
   $("battleList").innerHTML = battles.length ? battles.slice(0, 6).map(([rid, r]) =>
     `<li><i style="background:${r[5] === S.side ? "var(--a)" : "var(--d)"}"></i><span>${esc(S.rname[rid])}: штурм <b>${r[4]}%</b>${r[5] === S.side ? " (наступаем)" : " (обороняемся)"}</span></li>`).join("")
     : `<li><i style="background:var(--soft)"></i><span>Боёв сейчас нет</span></li>`;
