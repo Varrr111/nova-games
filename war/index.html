@@ -1709,9 +1709,10 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") { mode = nul
 // ───────── шапка, таймер, сводка ─────────
 function renderHeader() {
   const w = S.war;
-  const me = w.mine === "a" ? w.att : w.def, them = (S.enemies || []).map(e => e.n);
-  $("warTitle").innerHTML = `${esc(S.country)}<i>против</i>${esc(them.length ? them.join(", ") : (w.mine === "a" ? w.def : w.att))}`;
-  const raw = w.score || 0, sc = w.mine === "a" ? raw : -raw;   // с нашей стороны
+  const mine = w.mine || (w.att === S.country || (w.a || []).includes(S.country) ? "a" : "d");   // старые состояния — без w.mine
+  const them = (S.enemies || []).map(e => e.n);
+  $("warTitle").innerHTML = `${esc(S.country)}<i>против</i>${esc(them.length ? them.join(", ") : (mine === "a" ? w.def : w.att))}`;
+  const raw = w.score || 0, sc = mine === "a" ? raw : -raw;   // с нашей стороны
   $("scoreLbl").innerHTML = sc ? `<span style="color:${sc > 0 ? "var(--a2)" : "var(--d2)"}">${sc > 0 ? "Наш перевес" : "Перевес врага"} ${Math.abs(sc).toFixed(0)}%</span>` : "равновесие";
   $("scoreBar").style.width = ((sc + 100) / 2) + "%";
   document.querySelector(".turn").firstChild.textContent = `Ход ${w.turn} · следующий через`;
