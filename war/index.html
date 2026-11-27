@@ -717,7 +717,10 @@ body[data-theme=mix] .toast{border-radius:0}
 
 <script>
 "use strict";
-(function () { document.body.dataset.theme = new URLSearchParams(location.search).get("theme") || "mix"; })();
+(function () {   // оформление: только свои темы (Discord добавляет к адресу свои параметры — их не принимаем за тему)
+  const t = new URLSearchParams(location.search).get("theme");
+  document.body.dataset.theme = ["mix", "maps", "light", "pro"].includes(t) ? t : "mix";
+})();
 // ───────── данные ─────────
 const Q = new URLSearchParams(location.search);
 const TOK = Q.get("t") || "";
@@ -750,6 +753,9 @@ async function discordLogin() {
   DTOKEN = t.access_token;
   await sdk.commands.authenticate({access_token: DTOKEN});
   document.body.classList.add("in-discord");
+  // ПК: Discord открывает Штаб окном в канале — развернуть может только сам игрок (кнопка ⤢ у Discord)
+  if (!/mobile/i.test(Q.get("platform") || "") && window.innerWidth < 1500)
+    setTimeout(() => toast("Разверните Штаб на весь экран — кнопка ⤢ внизу окна Discord"), 2500);
 }
 
 let S = null;                 // состояние войны
