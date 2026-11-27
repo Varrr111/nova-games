@@ -1816,7 +1816,7 @@ function soundIcon() { $("sndWave").style.display = SFX.on ? "" : "none"; $("sou
 (function fullscreen() {   // на весь экран — без вкладок и адресной строки браузера (на iPhone браузер этого не умеет)
   const b = $("fsBtn"), de = document.documentElement;
   const req = de.requestFullscreen || de.webkitRequestFullscreen, exit = document.exitFullscreen || document.webkitExitFullscreen;
-  if (!req || !(document.fullscreenEnabled || document.webkitFullscreenEnabled)) { b.style.display = "none"; return; }
+  if (DISCORD || !req || !(document.fullscreenEnabled || document.webkitFullscreenEnabled)) { b.style.display = "none"; return; }   // в Discord разворачивает он сам
   const isFs = () => document.fullscreenElement || document.webkitFullscreenElement;
   const ico = () => { $("fsIco").setAttribute("d", isFs() ? "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" : "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5");
     b.title = isFs() ? "Выйти из полноэкранного режима" : "На весь экран"; };
