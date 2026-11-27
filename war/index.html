@@ -753,9 +753,9 @@ async function discordLogin() {
   DTOKEN = t.access_token;
   await sdk.commands.authenticate({access_token: DTOKEN});
   document.body.classList.add("in-discord");
-  // ПК: Discord открывает Штаб окном в канале — развернуть может только сам игрок (кнопка ⤢ у Discord)
+  // ПК: Discord открывает Штаб в канале — отдельным окном (без чатов) его выносит только сам игрок (кнопка ↗ у Discord)
   if (!/mobile/i.test(Q.get("platform") || "") && window.innerWidth < 1500)
-    setTimeout(() => toast("Разверните Штаб на весь экран — кнопка ⤢ внизу окна Discord"), 2500);
+    setTimeout(() => toast("Без чатов и на весь экран: кнопка ↗ справа внизу Discord — «Открыть в отдельном окне»"), 2500);
 }
 
 let S = null;                 // состояние войны
